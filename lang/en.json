@@ -160,9 +160,7 @@
     "eraGearLabel": "Gear",
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Reference Photo Pending",
-    "noReferenceImage": "Reference Photo Pending",
-    "photoCredit": "Photo",
-    "gearSources": "Sources"
+    "noReferenceImage": "Reference Photo Pending"
   },
   "join": {
     "pageTitle": "Report for Duty",

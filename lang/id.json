@@ -160,9 +160,7 @@
     "eraGearLabel": "Gear",
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Foto Referensi Menyusul",
-    "noReferenceImage": "Foto Referensi Menyusul",
-    "photoCredit": "Foto",
-    "gearSources": "Sumber"
+    "noReferenceImage": "Foto Referensi Menyusul"
   },
   "join": {
     "pageTitle": "Report for Duty",

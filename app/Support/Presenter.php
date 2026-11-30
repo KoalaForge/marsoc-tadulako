@@ -193,8 +193,8 @@ final class Presenter
     }
 
     /**
-     * Published gear per Impression group, each item with its written
-     * sources and credited photos.
+     * Published gear per Impression group. Cards carry only the name, short
+     * texts and photo URLs; sources and photo credits go to gearReferences().
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -206,19 +206,10 @@ final class Presenter
             $result[$group->value] = [];
         }
 
-        $order = array_flip(array_column(GearFunction::cases(), 'value'));
-        $items = GearItem::query()->where('is_published', true)->orderBy('sort')->get()
-            // Belt & pouch groups show in GearFunction order; `sort` orders within a group.
-            ->sortBy(fn (GearItem $i): int => $i->function instanceof GearFunction ? $order[$i->function->value] : -1)
-            ->values();
-        $items->loadMissing('media');
-
-        foreach ($items as $item) {
+        foreach (self::visibleGear() as $item) {
             $group = $item->group instanceof GearGroup ? $item->group->value : (string) $item->group;
-            $sources = self::plainList($item->sources);
 
-            // Policy: gear without a written source is never shown, however it got published.
-            if (! array_key_exists($group, $result) || $sources === []) {
+            if (! array_key_exists($group, $result)) {
                 continue;
             }
 
@@ -229,19 +220,72 @@ final class Presenter
                 'name' => $item->name,
                 'description' => $item->getTranslations('description'),
                 'context' => $item->getTranslations('context'),
-                'sources' => $sources,
-                'photos' => $item->getMedia('photos')->map(function ($media): array {
-                    $credit = $media->getCustomProperty('credit', []);
-
-                    return [
-                        'url' => self::relativeUrl($media->hasGeneratedConversion('slider') ? $media->getUrl('slider') : $media->getUrl()),
-                        'credit' => is_array($credit) ? $credit : [],
-                    ];
-                })->values()->all(),
+                'images' => $item->getMedia('photos')
+                    ->map(fn ($media): string => self::relativeUrl($media->hasGeneratedConversion('slider') ? $media->getUrl('slider') : $media->getUrl()))
+                    ->values()
+                    ->all(),
             ];
         }
 
         return $result;
+    }
+
+    /**
+     * Every written source and photo credit of the visible gear (each once per
+     * URL and kind), for the Reference Library at the bottom of the page.
+     *
+     * @return list<array{label: string, url: string}>
+     */
+    public static function gearReferences(): array
+    {
+        $refs = [];
+
+        foreach (self::visibleGear() as $item) {
+            foreach (self::plainList($item->sources) as $source) {
+                $url = (string) ($source['url'] ?? '');
+
+                if ($url !== '' && ! isset($refs["source:{$url}"])) {
+                    $refs["source:{$url}"] = ['label' => (string) ($source['label'] ?? $url), 'url' => $url];
+                }
+            }
+
+            foreach ($item->getMedia('photos') as $media) {
+                $credit = $media->getCustomProperty('credit', []);
+                $url = is_array($credit) ? (string) ($credit['source_url'] ?? '') : '';
+
+                // A photo's credit is kept even when its page is also a listed source.
+                if ($url === '' || isset($refs["photo:{$url}"])) {
+                    continue;
+                }
+
+                $who = implode(', ', array_filter([$credit['creator'] ?? null, $credit['unit'] ?? null, $credit['date'] ?? null]));
+                $refs["photo:{$url}"] = [
+                    'label' => "Photo, {$item->name}: {$who} ({$credit['license']})",
+                    'url' => $url,
+                ];
+            }
+        }
+
+        return array_values($refs);
+    }
+
+    /**
+     * Published gear in display order. Policy: gear without a written source
+     * is never shown, however it got published.
+     *
+     * @return Collection<int, GearItem>
+     */
+    private static function visibleGear(): Collection
+    {
+        $order = array_flip(array_column(GearFunction::cases(), 'value'));
+        $items = GearItem::query()->where('is_published', true)->orderBy('sort')->get()
+            // Belt & pouch groups show in GearFunction order; `sort` orders within a group.
+            ->sortBy(fn (GearItem $i): int => $i->function instanceof GearFunction ? $order[$i->function->value] : -1)
+            ->filter(fn (GearItem $i): bool => self::plainList($i->sources) !== [])
+            ->values();
+        $items->loadMissing('media');
+
+        return $items;
     }
 
     private static function mediaUrl(HasMedia $model, string $collection, string $conversion): ?string
