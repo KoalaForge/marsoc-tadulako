@@ -65,9 +65,6 @@ class GearItemForm
                     Textarea::make("evidence.{$locale}")
                         ->label("Bukti pemakaian ({$locale})")
                         ->rows(3),
-                    Textarea::make("unverified.{$locale}")
-                        ->label("Yang belum terverifikasi ({$locale})")
-                        ->rows(3),
                 ], label: 'Konten'),
 
                 Repeater::make('sources')
