@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use App\Filament\Resources\MediaItems\Pages\CreateMediaItem;
+use App\Filament\Resources\Personnels\Pages\EditPersonnel;
+use App\Filament\Resources\Personnels\RelationManagers\LoadoutRelationManager;
 use App\Models\MediaItem;
 use App\Models\Personnel;
 use App\Models\User;
 use App\Models\WeaponVariant;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
@@ -223,4 +226,47 @@ it('detaches an accessory whose parent is not a gear item', function (): void {
     $item = loadoutItem(['key' => 'cover-alpha', 'loadout_group' => 'accessories', 'parent_key' => 'missing-key']);
 
     expect($item->fresh()->parent_key)->toBeNull();
+});
+
+it('lists a member\'s loadout head to feet in the personnel relation manager', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    $boots = loadoutItem(['key' => 'boots', 'loadout_group' => 'gear', 'body_zone' => 'feet']);
+    $helmet = loadoutItem(['key' => 'helm', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+    $other = loadoutItem(['key' => 'bravo-vest', 'loadout_group' => 'gear', 'body_zone' => 'carry-rig', 'related_member_callsigns' => ['BRAVO']]);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->loadTable()
+        ->assertCanSeeTableRecords([$helmet, $boots], inOrder: true)
+        ->assertCanNotSeeTableRecords([$other]);
+});
+
+it('adds an accessory to a gear row with parent, member and zone filled in', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    $helmet = loadoutItem(['key' => 'helm', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addAccessory')->table($helmet), ['title' => ['id' => 'Cover helm', 'en' => 'Helmet cover']])
+        ->assertHasNoFormErrors();
+
+    $accessory = MediaItem::query()->where('parent_key', 'helm')->first();
+
+    expect($accessory)->not->toBeNull()
+        ->and($accessory->loadout_group->value)->toBe('accessories')
+        ->and($accessory->related_member_callsigns)->toBe(['ALPHA'])
+        ->and($accessory->body_zone->value)->toBe('head')
+        ->and($accessory->getTranslation('title', 'en'))->toBe('Helmet cover');
+});
+
+it('offers add-accessory only on gear rows', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    loadoutItem(['key' => 'helm', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+    $cover = loadoutItem(['key' => 'cover', 'loadout_group' => 'accessories', 'parent_key' => 'helm']);
+    $radio = loadoutItem(['key' => 'radio', 'loadout_group' => 'unit-kit']);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->assertActionHidden(TestAction::make('addAccessory')->table($cover))
+        ->assertActionHidden(TestAction::make('addAccessory')->table($radio));
 });

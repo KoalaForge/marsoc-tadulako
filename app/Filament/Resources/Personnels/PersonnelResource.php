@@ -8,6 +8,7 @@ use App\Enums\NavigationGroup;
 use App\Filament\Resources\Personnels\Pages\CreatePersonnel;
 use App\Filament\Resources\Personnels\Pages\EditPersonnel;
 use App\Filament\Resources\Personnels\Pages\ListPersonnels;
+use App\Filament\Resources\Personnels\RelationManagers\LoadoutRelationManager;
 use App\Filament\Resources\Personnels\Schemas\PersonnelForm;
 use App\Filament\Resources\Personnels\Tables\PersonnelsTable;
 use App\Models\Personnel;
@@ -43,7 +44,7 @@ class PersonnelResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            LoadoutRelationManager::class,
         ];
     }
 
