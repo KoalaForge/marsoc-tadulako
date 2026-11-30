@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\GearItem;
 use App\Models\PageBlock;
+use Database\Seeders\Data\ImpressionGearFixture;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ImpressionGearSeeder;
 use Database\Seeders\PageBlockSeeder;
@@ -26,25 +27,72 @@ beforeEach(function (): void {
     (new PageBlockSeeder)->run();
 });
 
-it('shows the body armor section with AVS, its written source and a credited photo', function (): void {
-    config(['mrt.seed_media' => true]);
+it('lists exactly the eight requested vests, in order, in both locales', function (): void {
     (new ImpressionGearSeeder)->run();
 
     $props = impressionProps();
-    $avs = collect($props['gear']['body-armor'])->firstWhere('key', 'avs');
+    $vests = collect($props['gear']['body-armor']);
 
     expect($props['blocks']['body-armor']['heading'])->not->toBeEmpty()
-        ->and($avs)->not->toBeNull()
-        ->and($avs['name'])->toBe('AVS')
-        ->and($avs['description']['en'])->not->toBeEmpty()
-        ->and($avs['description']['id'])->not->toBeEmpty()
-        ->and($avs['sources'])->not->toBeEmpty()
-        ->and($avs['sources'][0]['url'])->toStartWith('https://')
-        ->and($avs['photos'])->not->toBeEmpty()
-        ->and($avs['photos'][0]['url'])->not->toBeEmpty()
-        ->and($avs['photos'][0]['credit'])->toHaveKeys(['creator', 'unit', 'date', 'source_url', 'license'])
-        ->and($avs['photos'][0]['credit']['source_url'])->toStartWith('https://')
-        ->and($avs['photos'][0]['credit']['license'])->not->toBeEmpty();
+        ->and($vests->pluck('key')->all())->toBe(['avs', 'jpc', 'jpc-2-0', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
+        ->and($vests->pluck('name')->all())->toBe(['AVS', 'JPC', 'JPC 2.0', 'FSBE', 'CIRAS MAR', 'MBAV', 'CPC', 'LBAV']);
+
+    foreach ($vests as $vest) {
+        expect($vest['description']['id'])->not->toBeEmpty("{$vest['key']} id")
+            ->and($vest['description']['en'])->not->toBeEmpty("{$vest['key']} en");
+    }
+});
+
+it('puts photos only on vests where the vest is clearly shown', function (): void {
+    config(['mrt.seed_media' => true]);
+    (new ImpressionGearSeeder)->run();
+
+    $vests = collect(impressionProps()['gear']['body-armor'])->keyBy('key');
+
+    expect($vests['avs']['images'])->toHaveCount(1)
+        ->and($vests['mbav']['images'])->toHaveCount(2)
+        ->and($vests['jpc']['images'])->toBe([])
+        ->and($vests['lbav']['images'])->toBe([]);
+
+    foreach ([...$vests['avs']['images'], ...$vests['mbav']['images']] as $url) {
+        expect($url)->not->toBeEmpty();
+    }
+});
+
+it('keeps sources and photo credits off the cards', function (): void {
+    config(['mrt.seed_media' => true]);
+    (new ImpressionGearSeeder)->run();
+
+    foreach (impressionProps()['gear'] as $group) {
+        foreach ($group as $item) {
+            expect($item)->not->toHaveKeys(['sources', 'photos', 'credit']);
+        }
+    }
+});
+
+it('lists every source and photo credit once, in the reference library data', function (): void {
+    config(['mrt.seed_media' => true]);
+    (new ImpressionGearSeeder)->run();
+
+    $refs = collect(impressionProps()['gearReferences']);
+    $credits = $refs->filter(fn (array $r): bool => str_starts_with($r['label'], 'Photo'))->values();
+    $sources = $refs->reject(fn (array $r): bool => str_starts_with($r['label'], 'Photo'))->values();
+
+    expect($sources->pluck('url')->unique()->count())->toBe($sources->count())
+        ->and($credits->pluck('url')->unique()->count())->toBe($credits->count())
+        ->and($sources->pluck('url')->all())->toContain(
+            'https://www.dvidshub.net/image/4480620/marine-raiders-integrate-with-afsoc',
+            'https://www.marsoc.marines.mil/Portals/31/Documents/MMAC%20Individual%20Equipment%20List.pdf',
+            'https://soldiersystems.net/2010/01/28/spear-balcs-low-visibility-body-armor-vest-lbav-pre-solicitation/',
+            'https://www.cryeprecision.com/JPC-2-0',
+        );
+
+    foreach ($refs as $ref) {
+        expect($ref['label'])->not->toBeEmpty()->and($ref['url'])->toStartWith('https://');
+    }
+
+    expect($credits)->toHaveCount(3)
+        ->and($credits->pluck('label')->implode(' '))->toContain('Joseph Pick', 'Kyle McNally', 'Public domain');
 });
 
 it('only publishes gear that has a written source', function (): void {
@@ -53,6 +101,10 @@ it('only publishes gear that has a written source', function (): void {
     foreach (GearItem::query()->get() as $item) {
         expect($item->sources)->not->toBeEmpty("{$item->key} has no source");
     }
+
+    GearItem::query()->create(['key' => 'no-source', 'group' => 'body-armor', 'name' => 'No Source', 'sort' => 1, 'is_published' => true]);
+
+    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())->not->toContain('no-source');
 });
 
 it('keeps unpublished gear off the page', function (): void {
@@ -71,19 +123,21 @@ it('does not duplicate gear when the seeder runs twice', function (): void {
         ->and(GearItem::query()->count())->toBe($first);
 });
 
-it('fills the body armor block on a plain db:seed', function (): void {
+it('fills the gear sections on a plain db:seed', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())->toContain('avs');
+    $props = impressionProps();
+
+    expect(collect($props['gear']['body-armor'])->pluck('key')->all())->toContain('avs', 'lbav')
+        ->and($props['gear']['belt-pouches'])->not->toBeEmpty();
 });
 
 it('seeds through the data migration and removes only its own rows on down()', function (): void {
     GearItem::query()->create(['key' => 'admin-made', 'group' => 'body-armor', 'name' => 'Admin Made', 'sort' => 999, 'is_published' => true]);
 
     gearMigration()->up();
-    $afterUp = GearItem::query()->pluck('key')->all();
 
-    expect($afterUp)->toContain('avs', 'admin-made');
+    expect(GearItem::query()->pluck('key')->all())->toContain('avs', 'admin-made');
 
     gearMigration()->down();
 
@@ -100,13 +154,6 @@ it('keeps an admin edit when the migration or seeder runs again', function (): v
     expect(GearItem::query()->where('key', 'avs')->value('name'))->toBe('AVS (edited)');
 });
 
-it('keeps published gear without a written source off the page', function (): void {
-    GearItem::query()->create(['key' => 'no-source', 'group' => 'body-armor', 'name' => 'No Source', 'sort' => 1, 'is_published' => true]);
-    GearItem::query()->create(['key' => 'with-source', 'group' => 'body-armor', 'name' => 'With Source', 'sort' => 2, 'is_published' => true, 'sources' => [['label' => 'Manual', 'url' => 'https://example.mil/m']]]);
-
-    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())->toBe(['with-source']);
-});
-
 it('keeps the section heading on down() while admin-added gear still uses it', function (): void {
     gearMigration()->up();
     GearItem::query()->create(['key' => 'admin-made', 'group' => 'body-armor', 'name' => 'Admin Made', 'sort' => 999, 'is_published' => true]);
@@ -121,39 +168,7 @@ it('keeps the section heading on down() while admin-added gear still uses it', f
     expect(PageBlock::forKey('impression.body-armor'))->toBeNull();
 });
 
-it('shows belt & pouches with every item grouped by a function', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    $props = impressionProps();
-    $items = collect($props['gear']['belt-pouches']);
-
-    expect($props['blocks']['belt-pouches']['heading'])->not->toBeEmpty()
-        ->and($items->pluck('key')->all())->toContain('padded-war-belt-fsbe', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'medical-ifak')
-        ->and($items->pluck('function')->filter()->count())->toBe($items->count())
-        ->and($items->pluck('function')->unique()->values()->all())->toBe(['belt', 'magazine', 'grenade', 'medical']);
-});
-
-it('lists the researched body armor beside AVS', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())
-        ->toBe(['avs', 'fsbe', 'mbav', 'plate', 'soft-armor', 'cummerbund', 'molle']);
-});
-
-it('never claims Raider use for gear whose sources do not show it', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    $generic = GearItem::query()->whereIn('key', ['plate', 'molle', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get();
-
-    expect($generic)->toHaveCount(6);
-
-    foreach ($generic as $item) {
-        expect(strtolower($item->getTranslation('context', 'en').' '.$item->getTranslation('description', 'en')))
-            ->toMatch('/not raider|do not mention|general reference|not a raider/', "{$item->key} must say it is not Raider-specific");
-    }
-});
-
-it('removes the new belt and pouch rows and their heading on down()', function (): void {
+it('removes every seeded row and heading on down()', function (): void {
     gearMigration()->up();
     gearMigration()->down();
 
@@ -162,20 +177,80 @@ it('removes the new belt and pouch rows and their heading on down()', function (
         ->and(PageBlock::forKey('impression.body-armor'))->toBeNull();
 });
 
+it('shows belt & pouches with every item grouped by a function', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $props = impressionProps();
+    $items = collect($props['gear']['belt-pouches']);
+
+    expect($props['blocks']['belt-pouches']['heading'])->not->toBeEmpty()
+        ->and($items->pluck('function')->filter()->count())->toBe($items->count())
+        ->and($items->pluck('function')->unique()->values()->all())->toBe(['belt', 'magazine', 'grenade', 'medical', 'utility', 'holster']);
+});
+
 it('orders belt and pouch groups by function, whatever the sort values', function (): void {
     (new ImpressionGearSeeder)->run();
     GearItem::query()->create(['key' => 'radio-test', 'group' => 'belt-pouches', 'function' => 'radio', 'name' => 'Radio Test', 'sort' => 1, 'is_published' => true, 'sources' => [['label' => 'M', 'url' => 'https://example.mil/m']]]);
 
     $functions = collect(impressionProps()['gear']['belt-pouches'])->pluck('function')->unique()->values()->all();
 
-    expect($functions)->toBe(['belt', 'magazine', 'grenade', 'radio', 'medical']);
+    expect($functions)->toBe(['belt', 'magazine', 'grenade', 'radio', 'medical', 'utility', 'holster']);
 });
 
-it('states the generic-item disclaimer in Indonesian too', function (): void {
+it('says in both locales when no source shows Raider use', function (): void {
     (new ImpressionGearSeeder)->run();
 
-    foreach (GearItem::query()->whereIn('key', ['plate', 'molle', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get() as $item) {
-        expect(strtolower($item->getTranslation('context', 'id').' '.$item->getTranslation('description', 'id')))
-            ->toMatch('/bukan khusus raider|tidak menyebut|referensi umum|bukan klaim raider/', "{$item->key} id text must say it is not Raider-specific");
+    $noSource = GearItem::query()->whereIn('key', ['jpc-2-0', 'ciras-mar', 'cpc'])->get();
+
+    expect($noSource)->toHaveCount(3);
+
+    foreach ($noSource as $item) {
+        expect(strtolower($item->getTranslation('context', 'en')))->toContain('no source for raider')
+            ->and(strtolower($item->getTranslation('context', 'id')))->toContain('belum ada sumber pemakaian raider');
+    }
+
+    $generic = GearItem::query()->whereIn('key', ['mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get();
+
+    expect($generic)->toHaveCount(4);
+
+    foreach ($generic as $item) {
+        expect(strtolower($item->getTranslation('context', 'en')))->toMatch('/not raider-specific|not a raider claim/')
+            ->and(strtolower($item->getTranslation('context', 'id')))->toMatch('/bukan khusus raider|bukan klaim raider/');
+    }
+});
+
+it('backs the Raider-course gear with the official MARSOC equipment list', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $missing = collect(['jpc', 'flashbang-pouch', 'holster-glock19-level2'])
+        ->reject(fn (string $key): bool => str_contains(
+            collect(GearItem::query()->where('key', $key)->first()->sources)->pluck('url')->implode(' '),
+            'marsoc.marines.mil',
+        ))
+        ->values()
+        ->all();
+
+    expect($missing)->toBe([]);
+});
+
+it('does not ship vests, plates or accessories nobody asked for', function (): void {
+    $keys = collect([...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()])->pluck('key');
+
+    expect($keys->all())->not->toContain('plate', 'soft-armor', 'cummerbund', 'molle');
+});
+
+it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px', function (): void {
+    $rows = [...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()];
+    $files = collect($rows)->pluck('photos')->flatten(1)->pluck('file');
+
+    expect($files->count())->toBe(3);
+
+    foreach ($files as $file) {
+        $path = database_path("seeders/images/gear/{$file}");
+        [$width, , $type] = getimagesize($path);
+
+        expect($type)->toBe(IMAGETYPE_JPEG)
+            ->and($width)->toBeLessThanOrEqual(1600)
+            ->and(filesize($path))->toBeLessThanOrEqual(300 * 1024);
     }
 });
