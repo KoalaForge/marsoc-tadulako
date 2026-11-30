@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\MediaItem;
+use App\Models\WeaponVariant;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\DB;
+
+beforeEach(fn () => $this->seed(DatabaseSeeder::class));
+
+/** @return array<string, mixed> */
+function loadoutPageProps(string $locale = 'id', string $callsign = 'raider-01'): array
+{
+    $html = test()->get("/{$locale}/personnel/{$callsign}")->assertSuccessful()->getContent();
+    preg_match('/<script data-page="app" type="application\/json">(.*?)<\/script>/s', $html, $m);
+
+    return json_decode($m[1], true)['props'];
+}
+
+/** @param array<string, mixed> $attributes */
+function kit(string $key, string $group, array $attributes = []): MediaItem
+{
+    return MediaItem::create(array_merge([
+        'key' => $key,
+        'category' => 'equipment-photography',
+        'type' => 'photo',
+        'title' => ['id' => "Judul {$key}", 'en' => "Title {$key}"],
+        'related_member_callsigns' => ['RAIDER-01'],
+        'loadout_group' => $group,
+    ], $attributes));
+}
+
+it('sends no loadout for a member with no linked items', function (): void {
+    expect(loadoutPageProps()['loadout'])->toBeNull();
+});
+
+it('lists only published items linked to this member', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('hidden-helm', 'gear', ['body_zone' => 'head', 'is_published' => false]);
+    kit('someone-elses', 'gear', ['body_zone' => 'head', 'related_member_callsigns' => ['RAIDER-02']]);
+    MediaItem::create(['key' => 'plain', 'category' => 'field-activities', 'type' => 'photo', 'title' => ['id' => 'x', 'en' => 'x']]);
+
+    $zones = loadoutPageProps()['loadout']['zones'];
+
+    expect($zones)->toHaveCount(1)
+        ->and(array_column($zones[0]['gear'], 'key'))->toBe(['helm']);
+});
+
+it('orders zones head to feet and nests accessories under their gear', function (): void {
+    kit('boots', 'gear', ['body_zone' => 'feet']);
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('vest', 'gear', ['body_zone' => 'carry-rig']);
+    kit('cover', 'accessories', ['parent_key' => 'helm']);
+    kit('nvg', 'accessories', ['parent_key' => 'helm']);
+
+    $zones = loadoutPageProps()['loadout']['zones'];
+
+    expect(array_column($zones, 'zone'))->toBe(['head', 'carry-rig', 'feet'])
+        ->and(array_column($zones[0]['gear'][0]['accessories'], 'key'))->toEqualCanonicalizing(['cover', 'nvg'])
+        ->and($zones[1]['gear'][0]['accessories'])->toBe([]);
+});
+
+it('keeps unit kit separate from the body zones', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('radio', 'unit-kit');
+
+    $loadout = loadoutPageProps()['loadout'];
+
+    expect(array_column($loadout['unitKit'], 'key'))->toBe(['radio'])
+        ->and(array_column($loadout['zones'], 'zone'))->toBe(['head']);
+});
+
+it('summarises the loadout with a count per group', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('vest', 'gear', ['body_zone' => 'carry-rig']);
+    kit('cover', 'accessories', ['parent_key' => 'helm']);
+    kit('radio', 'unit-kit');
+
+    expect(loadoutPageProps()['loadout']['counts'])->toBe(['total' => 4, 'gear' => 2, 'accessories' => 1, 'unitKit' => 1]);
+});
+
+it('drops an accessory whose parent gear is not published', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head', 'is_published' => false]);
+    kit('cover', 'accessories', ['parent_key' => 'helm']);
+    kit('vest', 'gear', ['body_zone' => 'carry-rig']);
+
+    $loadout = loadoutPageProps()['loadout'];
+
+    expect($loadout['counts']['accessories'])->toBe(0)
+        ->and(array_column($loadout['zones'], 'zone'))->toBe(['carry-rig']);
+});
+
+it('shows weapon-linked gear in the weapon zone with its designation and category', function (): void {
+    WeaponVariant::create(['key' => 'mk18-test', 'category' => 'rifle', 'name' => 'Mk18 Mod 1']);
+    kit('rifle', 'gear', ['weapon_id' => 'mk18-test']);
+
+    $gear = loadoutPageProps()['loadout']['zones'][0]['gear'][0];
+
+    expect(loadoutPageProps()['loadout']['zones'][0]['zone'])->toBe('weapon')
+        ->and($gear['weapon'])->toBe(['name' => 'Mk18 Mod 1', 'category' => 'rifle']);
+});
+
+it('ships both translations of every title and caption', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head', 'caption' => ['id' => 'Helm utama', 'en' => 'Main helmet'], 'year_label' => '2024']);
+
+    foreach (['id', 'en'] as $locale) {
+        $gear = loadoutPageProps($locale)['loadout']['zones'][0]['gear'][0];
+
+        expect($gear['title'])->toBe(['id' => 'Judul helm', 'en' => 'Title helm'])
+            ->and($gear['caption']['en'])->toBe('Main helmet')
+            ->and($gear['year'])->toBe('2024');
+    }
+});
+
+it('links an item to its related activity for the viewer', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head', 'related_activity_slug' => 'grid-zero-training-day']);
+    kit('vest', 'gear', ['body_zone' => 'carry-rig', 'related_activity_slug' => 'no-such-activity']);
+
+    $zones = loadoutPageProps()['loadout']['zones'];
+
+    expect($zones[0]['gear'][0]['activity']['slug'])->toBe('grid-zero-training-day')
+        ->and($zones[0]['gear'][0]['activity']['title'])->toHaveKeys(['id', 'en'])
+        ->and($zones[1]['gear'][0]['activity'])->toBeNull();
+});
+
+it('loads the loadout in a constant number of queries however many items there are', function (): void {
+    $count = function (): int {
+        $connection = DB::connection('mongodb');
+        $connection->flushQueryLog();
+        $connection->enableQueryLog();
+        loadoutPageProps();
+
+        return count($connection->getQueryLog());
+    };
+
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('cover', 'accessories', ['parent_key' => 'helm']);
+    $count(); // warm-up: first request pays one-off cache and settings queries
+    $few = $count();
+
+    foreach (range(1, 12) as $i) {
+        kit("extra-{$i}", 'gear', ['body_zone' => 'torso', 'related_activity_slug' => 'grid-zero-training-day']);
+        kit("extra-acc-{$i}", 'accessories', ['parent_key' => "extra-{$i}"]);
+    }
+
+    expect($count())->toBe($few);
+});
