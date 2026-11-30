@@ -46,7 +46,7 @@ class GearItemForm
                     ->label('Tingkat bukti')
                     ->options(GearEvidence::class)
                     ->required()
-                    ->default(GearEvidence::Unconfirmed->value)
+                    ->default(GearEvidence::Reported->value)
                     ->native(false)
                     ->helperText('Terdokumentasi hanya jika dokumen resmi menyebutnya. Pengadaan atau daftar kursus bukan bukti issue.'),
                 TextInput::make('sort')

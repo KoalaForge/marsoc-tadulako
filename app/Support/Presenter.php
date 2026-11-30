@@ -219,7 +219,7 @@ final class Presenter
                 'maker' => $item->maker,
                 'period' => $item->getTranslations('period'),
                 'description' => $item->getTranslations('description'),
-                'evidenceLevel' => $item->evidence_level instanceof GearEvidence ? $item->evidence_level->value : GearEvidence::Unconfirmed->value,
+                'evidenceLevel' => $item->evidence_level instanceof GearEvidence ? $item->evidence_level->value : GearEvidence::Reported->value,
                 'evidence' => $item->getTranslations('evidence'),
                 'unverified' => $item->getTranslations('unverified'),
                 'images' => $item->getMedia('photos')

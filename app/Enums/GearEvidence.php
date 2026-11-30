@@ -19,15 +19,11 @@ enum GearEvidence: string implements HasLabel
     /** Only secondary or community sources make the claim. */
     case Reported = 'reported';
 
-    /** No source read ties the item to MARSOC / Marine Raiders. */
-    case Unconfirmed = 'unconfirmed';
-
     public function getLabel(): string
     {
         return match ($this) {
             self::Documented => 'Terdokumentasi / Documented',
             self::Reported => 'Dilaporkan / Reported',
-            self::Unconfirmed => 'Belum terbukti / Unconfirmed',
         };
     }
 }

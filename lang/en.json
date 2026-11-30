@@ -167,8 +167,7 @@
     "gearUnverified": "Not verified",
     "level": {
       "documented": "Documented",
-      "reported": "Reported",
-      "unconfirmed": "Unconfirmed"
+      "reported": "Reported"
     },
     "refKind": {
       "official": "Official sources",

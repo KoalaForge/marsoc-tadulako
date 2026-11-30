@@ -167,8 +167,7 @@
     "gearUnverified": "Belum terverifikasi",
     "level": {
       "documented": "Terdokumentasi",
-      "reported": "Dilaporkan",
-      "unconfirmed": "Belum terbukti"
+      "reported": "Dilaporkan"
     },
     "refKind": {
       "official": "Sumber resmi",
