@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\GearItems\Schemas;
 
-use App\Enums\GearFunction;
 use App\Enums\GearGroup;
 use App\Filament\Shared\Schemas\LocaleTabs;
 use Filament\Forms\Components\Repeater;
@@ -13,18 +12,11 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
 class GearItemForm
 {
-    /** The group select state is an enum instance on a live form, a string on a fresh one. */
-    private static function isBeltPouches(mixed $group): bool
-    {
-        return $group === GearGroup::BeltPouches || $group === GearGroup::BeltPouches->value;
-    }
-
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -40,16 +32,7 @@ class GearItemForm
                     ->label('Bagian')
                     ->options(GearGroup::class)
                     ->required()
-                    ->live()
                     ->native(false),
-                Select::make('function')
-                    ->label('Fungsi (belt & pouch)')
-                    ->options(GearFunction::class)
-                    ->native(false)
-                    ->visible(fn (Get $get): bool => self::isBeltPouches($get('group')))
-                    ->required(fn (Get $get): bool => self::isBeltPouches($get('group')))
-                    ->dehydratedWhenHidden(false)
-                    ->helperText('Dipakai untuk mengelompokkan item di bagian Belt & Pouch.'),
                 TextInput::make('name')
                     ->label('Nama')
                     ->required()

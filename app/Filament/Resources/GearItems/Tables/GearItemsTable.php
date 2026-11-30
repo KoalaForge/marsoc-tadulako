@@ -31,10 +31,6 @@ class GearItemsTable
                 TextColumn::make('group')
                     ->label('Bagian')
                     ->badge(),
-                TextColumn::make('function')
-                    ->label('Fungsi')
-                    ->badge()
-                    ->placeholder('—'),
                 TextColumn::make('name')
                     ->label('Nama')
                     ->wrap(),

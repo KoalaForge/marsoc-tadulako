@@ -25,19 +25,6 @@ const items = (key) => props.blocks[key]?.items ?? []
 const preview = ref(null) // { images, name } | null
 
 const gearItems = (group) => props.gear[group] ?? []
-const gearSubgroups = (group) => {
-  const subs = []
-  for (const item of gearItems(group)) {
-    const key = item.function ?? 'all'
-    let sub = subs.find((x) => x.key === key)
-    if (!sub) {
-      sub = { key, label: item.functionLabel ?? null, items: [] }
-      subs.push(sub)
-    }
-    sub.items.push(item)
-  }
-  return subs
-}
 const gearGroups = computed(() => Object.keys(props.gear).filter((g) => gearItems(g).length))
 const sectionNo = (offset) => String(4 + gearGroups.value.length + offset).padStart(2, '0')
 
@@ -127,11 +114,8 @@ function closePreview() {
       </div>
       <p v-if="L(blocks[group]?.subheading)" class="section-lede">{{ L(blocks[group]?.subheading) }}</p>
       <EmptyState v-if="!gearItems(group).length" compact :message="t('empty.list')" />
-      <template v-else>
-      <div v-for="sub in gearSubgroups(group)" :key="sub.key" class="gear-subgroup">
-        <h3 v-if="sub.label" class="gear-subgroup__label mono-data">{{ sub.label }}</h3>
-        <div class="gear-grid">
-        <article v-for="item in sub.items" :key="item.key" class="gear-card">
+      <div v-else class="gear-grid">
+        <article v-for="item in gearItems(group)" :key="item.key" class="gear-card">
           <button
             type="button"
             class="gear-card__photo"
@@ -146,9 +130,7 @@ function closePreview() {
           <p v-if="L(item.context)" class="gear-card__context mono-data">{{ L(item.context) }}</p>
           <p class="gear-card__desc">{{ L(item.description) }}</p>
         </article>
-        </div>
       </div>
-      </template>
     </section>
 
     <section class="manual-section">
@@ -301,16 +283,6 @@ function closePreview() {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-4);
-}
-
-.gear-subgroup__label {
-  margin: var(--space-4) 0 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-gold-tint);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px dashed var(--ground-line);
 }
 
 .gear-card {

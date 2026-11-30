@@ -10,7 +10,7 @@ use Database\Seeders\Data\ImpressionGearFixture;
 use Illuminate\Database\Seeder;
 
 /**
- * Reference gear for the Impression page (body armor, belt & pouches).
+ * Reference gear for the Impression page (the body armor section).
  * Create-if-missing by key, never overwrite: an admin's edit survives a
  * re-run, and running twice never duplicates. Called by DatabaseSeeder and
  * by the data migration, so dev and production end up identical.
@@ -20,7 +20,7 @@ class ImpressionGearSeeder extends Seeder
     /** Fixture rows grouped as written; add new groups here. */
     private static function rows(): array
     {
-        return [...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()];
+        return ImpressionGearFixture::bodyArmor();
     }
 
     /** @return list<string> keys this seeder owns, for the migration's down() */
@@ -49,7 +49,6 @@ class ImpressionGearSeeder extends Seeder
                 $item = GearItem::query()->create([
                     'key' => $row['key'],
                     'group' => $row['group'],
-                    'function' => $row['function'] ?? null,
                     'name' => $row['name'],
                     'description' => $row['description'],
                     'context' => $row['context'],

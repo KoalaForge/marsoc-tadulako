@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Enums\GearFunction;
 use App\Enums\GearGroup;
 use App\Enums\MediaCategory;
 use App\Enums\PersonnelStatus;
@@ -215,8 +214,6 @@ final class Presenter
 
             $result[$group][] = [
                 'key' => $item->key,
-                'function' => $item->function instanceof GearFunction ? $item->function->value : null,
-                'functionLabel' => $item->function instanceof GearFunction ? $item->function->getLabel() : null,
                 'name' => $item->name,
                 'description' => $item->getTranslations('description'),
                 'context' => $item->getTranslations('context'),
@@ -277,10 +274,7 @@ final class Presenter
      */
     private static function visibleGear(): Collection
     {
-        $order = array_flip(array_column(GearFunction::cases(), 'value'));
         $items = GearItem::query()->where('is_published', true)->orderBy('sort')->get()
-            // Belt & pouch groups show in GearFunction order; `sort` orders within a group.
-            ->sortBy(fn (GearItem $i): int => $i->function instanceof GearFunction ? $order[$i->function->value] : -1)
             ->filter(fn (GearItem $i): bool => self::plainList($i->sources) !== [])
             ->values();
         $items->loadMissing('media');

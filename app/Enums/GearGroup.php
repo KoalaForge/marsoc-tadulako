@@ -13,13 +13,11 @@ use Filament\Support\Contracts\HasLabel;
 enum GearGroup: string implements HasLabel
 {
     case BodyArmor = 'body-armor';
-    case BeltPouches = 'belt-pouches';
 
     public function getLabel(): string
     {
         return match ($this) {
             self::BodyArmor => 'Body Armor',
-            self::BeltPouches => 'Belt & Pouches',
         };
     }
 }

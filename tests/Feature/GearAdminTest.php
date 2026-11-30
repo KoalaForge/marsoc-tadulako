@@ -95,44 +95,13 @@ it('edits a photo credit as structured fields, not a single string', function ()
     expect($media->fresh()->getCustomProperty('credit')['creator'])->toBe('Edited Creator');
 });
 
-it('edits the two gear section headings from the impression content editor', function (): void {
+it('edits the gear section heading from the impression content editor', function (): void {
     (new ImpressionGearSeeder)->run();
 
     Livewire::test(ImpressionContentPage::class)
         ->set('data.body-armor.heading.id', 'Body Armor (edit)')
-        ->set('data.belt-pouches.heading.id', 'Belt & Pouch (edit)')
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect(PageBlock::forKey('impression.body-armor')->getTranslation('heading', 'id'))->toBe('Body Armor (edit)')
-        ->and(PageBlock::forKey('impression.belt-pouches')->getTranslation('heading', 'id'))->toBe('Belt & Pouch (edit)');
-});
-
-it('sets the function of a belt or pouch item in the admin form', function (): void {
-    // Group first: the function field only appears once a belt/pouch group is chosen.
-    Livewire::test(CreateGearItem::class)
-        ->fillForm(['group' => 'belt-pouches'])
-        ->fillForm([
-            'function' => 'radio',
-            'name' => 'Test Radio Pouch',
-            'description' => ['id' => 'Uji', 'en' => 'Test'],
-            'sources' => [['label' => 'Manual', 'url' => 'https://example.mil/m']],
-        ])
-        ->call('create')
-        ->assertHasNoFormErrors();
-
-    expect(GearItem::query()->where('key', 'test-radio-pouch')->first()->function->value)->toBe('radio');
-});
-
-it('requires a function for belt and pouch items but not for body armor', function (): void {
-    Livewire::test(CreateGearItem::class)
-        ->fillForm(['group' => 'belt-pouches'])
-        ->fillForm(['name' => 'No Function', 'description' => ['id' => 'x'], 'sources' => [['label' => 'M', 'url' => 'https://example.mil/m']]])
-        ->call('create')
-        ->assertHasFormErrors(['function']);
-
-    Livewire::test(CreateGearItem::class)
-        ->fillForm(['group' => 'body-armor', 'name' => 'Armor No Function', 'description' => ['id' => 'x'], 'sources' => [['label' => 'M', 'url' => 'https://example.mil/m']]])
-        ->call('create')
-        ->assertHasNoFormErrors();
+    expect(PageBlock::forKey('impression.body-armor')->getTranslation('heading', 'id'))->toBe('Body Armor (edit)');
 });

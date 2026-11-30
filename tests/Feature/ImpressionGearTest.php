@@ -128,8 +128,7 @@ it('fills the gear sections on a plain db:seed', function (): void {
 
     $props = impressionProps();
 
-    expect(collect($props['gear']['body-armor'])->pluck('key')->all())->toContain('avs', 'lbav')
-        ->and($props['gear']['belt-pouches'])->not->toBeEmpty();
+    expect(collect($props['gear']['body-armor'])->pluck('key')->all())->toContain('avs', 'lbav');
 });
 
 it('seeds through the data migration and removes only its own rows on down()', function (): void {
@@ -173,28 +172,7 @@ it('removes every seeded row and heading on down()', function (): void {
     gearMigration()->down();
 
     expect(GearItem::query()->count())->toBe(0)
-        ->and(PageBlock::forKey('impression.belt-pouches'))->toBeNull()
         ->and(PageBlock::forKey('impression.body-armor'))->toBeNull();
-});
-
-it('shows belt & pouches with every item grouped by a function', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    $props = impressionProps();
-    $items = collect($props['gear']['belt-pouches']);
-
-    expect($props['blocks']['belt-pouches']['heading'])->not->toBeEmpty()
-        ->and($items->pluck('function')->filter()->count())->toBe($items->count())
-        ->and($items->pluck('function')->unique()->values()->all())->toBe(['belt', 'magazine', 'grenade', 'medical', 'utility', 'holster']);
-});
-
-it('orders belt and pouch groups by function, whatever the sort values', function (): void {
-    (new ImpressionGearSeeder)->run();
-    GearItem::query()->create(['key' => 'radio-test', 'group' => 'belt-pouches', 'function' => 'radio', 'name' => 'Radio Test', 'sort' => 1, 'is_published' => true, 'sources' => [['label' => 'M', 'url' => 'https://example.mil/m']]]);
-
-    $functions = collect(impressionProps()['gear']['belt-pouches'])->pluck('function')->unique()->values()->all();
-
-    expect($functions)->toBe(['belt', 'magazine', 'grenade', 'radio', 'medical', 'utility', 'holster']);
 });
 
 it('says in both locales when no source shows Raider use', function (): void {
@@ -208,21 +186,12 @@ it('says in both locales when no source shows Raider use', function (): void {
         expect(strtolower($item->getTranslation('context', 'en')))->toContain('no source for raider')
             ->and(strtolower($item->getTranslation('context', 'id')))->toContain('belum ada sumber pemakaian raider');
     }
-
-    $generic = GearItem::query()->whereIn('key', ['mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get();
-
-    expect($generic)->toHaveCount(4);
-
-    foreach ($generic as $item) {
-        expect(strtolower($item->getTranslation('context', 'en')))->toMatch('/not raider-specific|not a raider claim/')
-            ->and(strtolower($item->getTranslation('context', 'id')))->toMatch('/bukan khusus raider|bukan klaim raider/');
-    }
 });
 
-it('backs the Raider-course gear with the official MARSOC equipment list', function (): void {
+it('backs the JPC with the official MARSOC equipment list', function (): void {
     (new ImpressionGearSeeder)->run();
 
-    $missing = collect(['jpc', 'flashbang-pouch', 'holster-glock19-level2'])
+    $missing = collect(['jpc'])
         ->reject(fn (string $key): bool => str_contains(
             collect(GearItem::query()->where('key', $key)->first()->sources)->pluck('url')->implode(' '),
             'marsoc.marines.mil',
@@ -233,14 +202,18 @@ it('backs the Raider-course gear with the official MARSOC equipment list', funct
     expect($missing)->toBe([]);
 });
 
-it('does not ship vests, plates or accessories nobody asked for', function (): void {
-    $keys = collect([...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()])->pluck('key');
+it('ships only the eight vests: no plates, accessories, belts or pouches', function (): void {
+    $keys = collect(ImpressionGearFixture::bodyArmor())->pluck('key');
 
-    expect($keys->all())->not->toContain('plate', 'soft-armor', 'cummerbund', 'molle');
+    $groups = collect(ImpressionGearFixture::bodyArmor())->pluck('group')->unique()->all();
+
+    expect($keys->all())->not->toContain('plate', 'soft-armor', 'cummerbund', 'molle')
+        ->and($keys->all())->toBe(['avs', 'jpc', 'jpc-2-0', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
+        ->and($groups)->toBe(['body-armor']);
 });
 
 it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px', function (): void {
-    $rows = [...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()];
+    $rows = ImpressionGearFixture::bodyArmor();
     $files = collect($rows)->pluck('photos')->flatten(1)->pluck('file');
 
     expect($files->count())->toBe(3);
@@ -253,4 +226,14 @@ it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px', fun
             ->and($width)->toBeLessThanOrEqual(1600)
             ->and(filesize($path))->toBeLessThanOrEqual(300 * 1024);
     }
+});
+
+it('has no belt or pouch section on the page', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $props = impressionProps();
+
+    expect(array_keys($props['gear']))->toBe(['body-armor'])
+        ->and($props['blocks'])->not->toHaveKey('belt-pouches')
+        ->and(PageBlock::forKey('impression.belt-pouches'))->toBeNull();
 });
