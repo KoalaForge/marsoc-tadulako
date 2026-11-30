@@ -299,3 +299,51 @@ it('creates an accessory from the relation manager as an unpublished draft', fun
 
     expect(MediaItem::query()->where('parent_key', 'helm')->first()->is_published)->toBeFalse();
 });
+
+it('adds a gear item from the relation manager header with member and zone set, as a draft', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addGear')->table(), ['title' => ['id' => 'Helm', 'en' => 'Helmet'], 'body_zone' => 'head'])
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+
+    $gear = MediaItem::query()->where('loadout_group', 'gear')->first();
+
+    expect($gear)->not->toBeNull()
+        ->and($gear->related_member_callsigns)->toBe(['ALPHA'])
+        ->and($gear->body_zone->value)->toBe('head')
+        ->and($gear->is_published)->toBeFalse();
+});
+
+it('adds weapon gear from the header and places it in the weapon zone', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    WeaponVariant::create(['key' => 'm4-header', 'category' => 'rifle', 'name' => 'M4 Header']);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addGear')->table(), ['title' => ['id' => 'Senjata', 'en' => 'Rifle'], 'weapon_id' => 'm4-header'])
+        ->assertHasNoFormErrors();
+
+    expect(MediaItem::query()->where('loadout_group', 'gear')->first()->body_zone->value)->toBe('weapon');
+});
+
+it('requires a body zone for gear that is not a weapon', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addGear')->table(), ['title' => ['id' => 'Helm', 'en' => 'Helmet']])
+        ->assertHasFormErrors(['body_zone' => 'required']);
+});
+
+it('tells the editor an accessory was added', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    $helmet = loadoutItem(['key' => 'helm', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addAccessory')->table($helmet), ['title' => ['id' => 'Cover', 'en' => 'Cover']])
+        ->assertNotified();
+});
