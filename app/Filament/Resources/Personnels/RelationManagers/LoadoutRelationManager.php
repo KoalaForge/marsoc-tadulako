@@ -43,7 +43,7 @@ class LoadoutRelationManager extends RelationManager
             ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('loadout_group'))
             ->defaultSort('loadout_order')
             ->emptyStateHeading('Belum ada loadout')
-            ->emptyStateDescription('Mulai dengan "Tambah gear" (senjata, helm, rompi, dan seterusnya). Setelah ada gear, tiap baris punya tombol "Tambah accessory".')
+            ->emptyStateDescription('Mulai dengan "Tambah gear" (unit, helm, rompi, dan seterusnya). Setelah ada gear, tiap baris punya tombol "Tambah accessory".')
             ->groups([
                 Group::make('body_zone')
                     ->label('Zona tubuh')
@@ -86,11 +86,11 @@ class LoadoutRelationManager extends RelationManager
                                 ->required($locale === 'id'),
                         ], label: 'Judul'),
                         Select::make('weapon_id')
-                            ->label('Varian senjata')
+                            ->label('Varian unit')
                             ->options(fn (): array => WeaponVariant::query()->orderBy('sort')->pluck('name', 'key')->all())
                             ->searchable()
                             ->live()
-                            ->helperText('Isi jika gear ini senjata — otomatis masuk zona Senjata.'),
+                            ->helperText('Isi jika gear ini sebuah unit (senjata) — otomatis masuk zona Unit.'),
                         Select::make('body_zone')
                             ->label('Zona tubuh')
                             ->options(BodyZone::class)

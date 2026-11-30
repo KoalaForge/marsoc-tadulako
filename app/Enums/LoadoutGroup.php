@@ -30,8 +30,8 @@ enum LoadoutGroup: string implements HasDescription, HasLabel
     public function getDescription(): string
     {
         return match ($this) {
-            self::Gear => 'Perlengkapan utama yang dipakai atau dibawa anggota: BDU/seragam, helm, rompi/plate carrier, sabuk, ransel, sepatu, senjata. (Primary equipment worn or carried.)',
-            self::Accessories => 'Benda tambahan yang menempel atau terpasang pada satu gear: helmet cover, NVG mount, goggle, pouch magazen di rompi, sling, optik di senjata, patch. Wajib dipilihkan gear induknya. (Add-ons attached to one gear item.)',
+            self::Gear => 'Perlengkapan utama yang dipakai atau dibawa anggota: BDU/seragam, helm, rompi/plate carrier, sabuk, ransel, sepatu, unit (senjata). (Primary equipment worn or carried.)',
+            self::Accessories => 'Benda tambahan yang menempel atau terpasang pada satu gear: helmet cover, NVG mount, goggle, pouch magazen di rompi, sling, optik di unit, patch. Wajib dipilihkan gear induknya. (Add-ons attached to one gear item.)',
             self::UnitKit => 'Perlengkapan bersama atau satu set yang dikeluarkan unit, bukan milik satu orang: radio, medkit tim, set kamuflase unit, bendera/penanda unit. (Shared, unit-issued equipment.)',
         };
     }

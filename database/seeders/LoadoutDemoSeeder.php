@@ -49,7 +49,7 @@ final class LoadoutDemoSeeder extends Seeder
                 $this->gear('gloves', 'Sarung tangan', 'Gloves', 'hands', 'Sarung tangan lapangan.', 'Field gloves.', 3),
                 $this->gear('trousers', 'Celana lapangan', 'Field trousers', 'legs', 'Celana dari set seragam.', 'Trousers from the uniform set.', 4),
                 $this->gear('boots', 'Sepatu lapangan', 'Field boots', 'feet', 'Sepatu lapangan.', 'Field boots.', 5),
-                $this->gear('primary-weapon', 'Senjata utama', 'Primary weapon', null, 'Platform utama anggota.', "The member's primary platform.", 0, 'mk18-urgi'),
+                $this->gear('primary-weapon', 'Unit utama', 'Primary unit', null, 'Platform utama anggota.', "The member's primary platform.", 0, 'mk18-urgi'),
                 $this->accessory('weapon-optic', 'primary-weapon', 'Optik', 'Optic', 1),
                 $this->accessory('weapon-sling', 'primary-weapon', 'Sling', 'Sling', 2),
                 $this->unit('team-radio', 'Radio tim', 'Team radio', 'Radio komunikasi bersama untuk elemen.', 'Shared communications radio for the element.', 0),

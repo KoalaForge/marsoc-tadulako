@@ -79,12 +79,14 @@
   },
   "loadout": {
     "title": "Loadout",
-    "lede": "The member's equipment reference: primary weapon first, then head to feet.",
+    "lede": "The member's equipment reference: primary unit first, then head to feet.",
     "summary": "{total} items · {gear} gear · {accessories} accessories · {unitKit} unit kit",
     "unitKit": "Unit Kit",
     "unitKitNote": "Shared equipment issued by the unit.",
     "accessories": "Accessories",
     "photosCount": "{n} photos",
+    "accessoriesOn": "Accessories fitted to {gear}",
+    "accessoriesNote": "Accessories sit under the gear they are worn on, for example the add-ons fitted to a helmet.",
     "placeholder": "Documentation pending",
     "zones": {
       "head": "Head",
@@ -94,7 +96,7 @@
       "hands": "Hands",
       "legs": "Legs",
       "feet": "Feet",
-      "weapon": "Weapon",
+      "weapon": "Unit",
       "other": "Other"
     },
     "viewer": {
