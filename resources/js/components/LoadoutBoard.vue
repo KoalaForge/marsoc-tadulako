@@ -1,43 +1,95 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
+import WaypointDiamond from './WaypointDiamond.vue'
 import { localized } from '../lib/localized'
 
 defineProps({
   loadout: { type: Object, required: true },
 })
 
+const emit = defineEmits(['open'])
+
 const { t, locale } = useI18n()
+
+const title = (item) => localized(item.title, locale.value)
+
+const designation = (item) =>
+  item.weapon ? `${item.weapon.name} · ${t(`loadout.weaponCategories.${item.weapon.category}`)}` : ''
+
+const plateLabel = (item) => [title(item), designation(item)].filter(Boolean).join(', ')
+
+const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 </script>
 
 <template>
-  <section class="loadout">
-    <h2 class="section-title">{{ t('loadout.title') }}</h2>
-    <p class="loadout__summary mono-data">{{ t('loadout.summary', loadout.counts) }}</p>
+  <section class="loadout" aria-labelledby="loadout-title">
+    <header class="loadout__head">
+      <h2 id="loadout-title" class="section-title">{{ t('loadout.title') }}</h2>
+      <p class="loadout__lede">{{ t('loadout.lede') }}</p>
+      <p class="loadout__summary mono-data">{{ t('loadout.summary', loadout.counts) }}</p>
+    </header>
 
-    <div v-for="zone in loadout.zones" :key="zone.zone" class="loadout__zone">
-      <h3 class="loadout__zone-name mono-data">{{ t(`loadout.zones.${zone.zone}`) }}</h3>
-      <ul class="loadout__list">
-        <li v-for="gear in zone.gear" :key="gear.key" class="loadout__item">
-          <img v-if="gear.thumb" :src="gear.thumb" :alt="localized(gear.title, locale)" loading="lazy" />
-          <div>
-            <p class="loadout__title">{{ localized(gear.title, locale) }}</p>
-            <p v-if="gear.weapon" class="mono-data loadout__meta">
-              {{ gear.weapon.name }} · {{ t(`loadout.weaponCategories.${gear.weapon.category}`) }}
-            </p>
-            <ul v-if="gear.accessories.length" class="loadout__accessories">
-              <li v-for="acc in gear.accessories" :key="acc.key">{{ localized(acc.title, locale) }}</li>
+    <ol class="board">
+      <li v-for="(zone, zi) in loadout.zones" :key="zone.zone" class="zone" :style="{ '--i': zi }">
+        <div class="zone__marker">
+          <WaypointDiamond :size="9" tone="gold" />
+          <span class="zone__index mono-data">{{ zoneIndex(zi) }}</span>
+          <h3 class="zone__name">{{ t(`loadout.zones.${zone.zone}`) }}</h3>
+        </div>
+
+        <ul class="plates">
+          <li v-for="gear in zone.gear" :key="gear.key" class="gear" :class="{ 'gear--wide': gear.weapon }">
+            <button type="button" class="plate" :aria-label="plateLabel(gear)" @click="emit('open', gear.key)">
+              <span class="plate__media" :class="{ 'plate__media--empty': !gear.thumb }">
+                <img v-if="gear.thumb" :src="gear.thumb" alt="" loading="lazy" decoding="async" />
+                <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
+              </span>
+              <span class="plate__body">
+                <span class="plate__title">{{ title(gear) }}</span>
+                <span v-if="designation(gear)" class="plate__meta mono-data">{{ designation(gear) }}</span>
+                <span v-else-if="gear.year" class="plate__meta mono-data">{{ gear.year }}</span>
+              </span>
+            </button>
+
+            <ul v-if="gear.accessories.length" class="accessories" :aria-label="t('loadout.accessories')">
+              <li v-for="acc in gear.accessories" :key="acc.key">
+                <button
+                  type="button"
+                  class="accessory"
+                  :class="{ 'accessory--empty': !acc.thumb }"
+                  :aria-label="`${t('loadout.accessories')}: ${title(acc)}`"
+                  :title="title(acc)"
+                  @click="emit('open', acc.key)"
+                >
+                  <img v-if="acc.thumb" :src="acc.thumb" alt="" loading="lazy" decoding="async" />
+                </button>
+              </li>
+              <li class="accessories__count mono-data" aria-hidden="true">+{{ gear.accessories.length }}</li>
             </ul>
-          </div>
-        </li>
-      </ul>
-    </div>
+          </li>
+        </ul>
+      </li>
+    </ol>
 
-    <div v-if="loadout.unitKit.length" class="loadout__zone">
-      <h3 class="loadout__zone-name mono-data">{{ t('loadout.unitKit') }}</h3>
-      <ul class="loadout__list">
-        <li v-for="item in loadout.unitKit" :key="item.key" class="loadout__item">
-          <img v-if="item.thumb" :src="item.thumb" :alt="localized(item.title, locale)" loading="lazy" />
-          <p class="loadout__title">{{ localized(item.title, locale) }}</p>
+    <div v-if="loadout.unitKit.length" class="unit">
+      <div class="zone__marker unit__marker">
+        <WaypointDiamond :size="9" tone="gold" :filled="false" />
+        <h3 class="zone__name">{{ t('loadout.unitKit') }}</h3>
+        <p class="unit__note">{{ t('loadout.unitKitNote') }}</p>
+      </div>
+
+      <ul class="plates">
+        <li v-for="item in loadout.unitKit" :key="item.key" class="gear">
+          <button type="button" class="plate" :aria-label="plateLabel(item)" @click="emit('open', item.key)">
+            <span class="plate__media" :class="{ 'plate__media--empty': !item.thumb }">
+              <img v-if="item.thumb" :src="item.thumb" alt="" loading="lazy" decoding="async" />
+              <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
+            </span>
+            <span class="plate__body">
+              <span class="plate__title">{{ title(item) }}</span>
+              <span v-if="item.year" class="plate__meta mono-data">{{ item.year }}</span>
+            </span>
+          </button>
         </li>
       </ul>
     </div>
@@ -46,55 +98,327 @@ const { t, locale } = useI18n()
 
 <style scoped>
 .loadout {
-  margin-top: var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.loadout__head {
+  margin-bottom: var(--space-5);
+}
+
+.loadout__lede {
+  max-width: var(--measure);
+  margin-top: var(--space-1);
+  color: var(--ink-on-dark-muted);
 }
 
 .loadout__summary {
-  margin-top: var(--space-1);
-  font-size: 0.75rem;
+  margin-top: var(--space-2);
+  font-size: 0.74rem;
   color: var(--ink-gold-tint);
 }
 
-.loadout__zone {
-  margin-top: var(--space-4);
+/* ---- Board: zone rail + plates ---- */
+
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.loadout__zone-name {
+.zone {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  animation: zone-in 0.7s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+/* The rail: a hairline that runs through every zone, head to feet. */
+.zone::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.55rem;
+  bottom: -0.55rem;
+  width: 1px;
+  background: var(--grid-line-strong);
+  transform-origin: top;
+  animation: rail-draw 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.zone:last-child::before {
+  bottom: 0.55rem;
+}
+
+.zone__marker {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'dot index'
+    '. name';
+  column-gap: var(--space-2);
+  align-content: start;
+  align-items: center;
+}
+
+.zone__marker :deep(.waypoint) {
+  grid-area: dot;
+}
+
+.zone__index {
+  grid-area: index;
   font-size: 0.7rem;
+  color: var(--ink-gold-tint);
+}
+
+.zone__name {
+  grid-area: name;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+/* ---- Plates ---- */
+
+.plates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.gear {
+  display: flex;
+  flex-direction: column;
+  background: var(--ground-900);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 0.25s var(--ease-out-quint);
+}
+
+.gear:hover,
+.gear:focus-within {
+  border-color: var(--gold);
+}
+
+.gear--wide {
+  grid-column: span 2;
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plate:focus-visible {
+  outline-offset: -3px;
+}
+
+.plate__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: var(--ground-800);
+  overflow: hidden;
+}
+
+.plate__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out-quint), filter 0.3s ease;
+  filter: grayscale(0.15) contrast(1.04);
+}
+
+.plate:hover .plate__media img {
+  transform: scale(1.04);
+  filter: none;
+}
+
+.plate__media--empty {
+  display: grid;
+  place-items: center;
+  border-bottom: 1px dashed var(--ground-line);
+}
+
+.plate__pending {
+  font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-gold-tint);
 }
 
-.loadout__list,
-.loadout__accessories {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-2) 0 0;
-}
-
-.loadout__item {
+.plate__body {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--ground-line);
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-2) var(--space-3);
 }
 
-.loadout__item img {
-  width: 5rem;
-  height: 5rem;
-  object-fit: cover;
+.plate__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.plate__meta {
+  font-size: 0.68rem;
+  color: var(--ink-gold-tint);
+}
+
+/* ---- Accessories: a flush strip on the gear plate, not a card of its own ---- */
+
+.accessories {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  border-top: 1px solid var(--ground-line);
+  background: var(--ground-950);
+}
+
+.accessory {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
   border: 1px solid var(--ground-line);
   border-radius: var(--radius-sm);
+  background: var(--ground-800);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
 }
 
-.loadout__title {
-  margin: 0;
+.accessory:hover {
+  border-color: var(--gold);
 }
 
-.loadout__meta,
-.loadout__accessories {
-  font-size: 0.75rem;
+.accessory img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.accessories__count {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--ink-gold-tint);
+}
+
+/* ---- Unit kit ---- */
+
+.unit {
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px dashed var(--ground-line);
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+
+.unit__marker {
+  grid-template-areas:
+    'dot name'
+    '. note';
+}
+
+.unit__note {
+  grid-area: note;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
   color: var(--ink-on-dark-muted);
+}
+
+/* ---- Motion: one authored moment, content is visible by default ---- */
+
+@keyframes zone-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes rail-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---- Mobile ---- */
+
+@media (max-width: 720px) {
+  .zone,
+  .unit {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-2);
+    padding-left: var(--space-3);
+  }
+
+  .zone::before {
+    left: 4px;
+  }
+
+  .zone__marker {
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: 'dot index name';
+    margin-left: calc(var(--space-3) * -1);
+  }
+
+  .zone__name {
+    font-size: 1.2rem;
+  }
+
+  .unit__marker {
+    grid-template-areas:
+      'dot name'
+      '. note';
+    grid-template-columns: auto 1fr;
+  }
+
+  .plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .gear--wide {
+    grid-column: 1 / -1;
+  }
+
+  .plate__title {
+    font-size: 1rem;
+  }
+
+  .plate__body {
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .accessories {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+  .zone,
+  .unit {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
 }
 </style>

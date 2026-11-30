@@ -75,6 +75,12 @@ const localePrefix = computed(() => page.props.locale)
 
 <style scoped>
 .profile {
+  max-width: 1100px;
+}
+
+/* The profile card and activity list keep their reading width; the loadout board uses the full column. */
+.profile__card,
+.profile__activities {
   max-width: 760px;
 }
 
