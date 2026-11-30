@@ -161,10 +161,11 @@
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Reference Photo Pending",
     "noReferenceImage": "Reference Photo Pending",
+    "readMore": "Read more",
+    "readLess": "Show less",
     "gearMaker": "Maker",
     "gearPeriod": "Period",
     "gearEvidence": "Evidence",
-    "gearUnverified": "Not verified",
     "level": {
       "documented": "Documented",
       "reported": "Reported"

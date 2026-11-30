@@ -26,6 +26,13 @@ const preview = ref(null) // { images, name } | null
 
 const gearItems = (group) => props.gear[group] ?? []
 const gearGroups = computed(() => Object.keys(props.gear).filter((g) => gearItems(g).length))
+const expanded = ref(new Set())
+const toggle = (key) => {
+  const next = new Set(expanded.value)
+  next.has(key) ? next.delete(key) : next.add(key)
+  expanded.value = next
+}
+
 const refKinds = ['official', 'maker', 'secondary', 'community', 'photo']
 const refGroups = computed(() =>
   refKinds
@@ -140,9 +147,13 @@ function closePreview() {
             <div v-if="item.maker"><dt>{{ t('impression.gearMaker') }}</dt><dd>{{ item.maker }}</dd></div>
             <div v-if="L(item.period)"><dt>{{ t('impression.gearPeriod') }}</dt><dd>{{ L(item.period) }}</dd></div>
           </dl>
-          <p class="gear-card__desc">{{ L(item.description) }}</p>
-          <p v-if="L(item.evidence)" class="gear-card__note"><strong>{{ t('impression.gearEvidence') }}.</strong> {{ L(item.evidence) }}</p>
-          <p v-if="L(item.unverified)" class="gear-card__note gear-card__note--warn"><strong>{{ t('impression.gearUnverified') }}.</strong> {{ L(item.unverified) }}</p>
+          <div class="gear-card__body" :class="{ 'gear-card__body--open': expanded.has(item.key) }">
+            <p class="gear-card__desc">{{ L(item.description) }}</p>
+            <p v-if="L(item.evidence)" class="gear-card__note"><strong>{{ t('impression.gearEvidence') }}.</strong> {{ L(item.evidence) }}</p>
+          </div>
+          <button type="button" class="gear-card__more mono-data" :aria-expanded="expanded.has(item.key)" @click="toggle(item.key)">
+            {{ expanded.has(item.key) ? t('impression.readLess') : t('impression.readMore') }}
+          </button>
         </article>
       </div>
     </section>
@@ -392,15 +403,42 @@ function closePreview() {
   color: var(--ink-on-dark-muted);
 }
 
+.gear-card__body {
+  max-height: 4.9em;
+  overflow: hidden;
+  margin-bottom: var(--space-2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  transition: max-height 0.45s var(--ease-out-quint);
+}
+
+.gear-card__body--open {
+  max-height: 40rem;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-card__body {
+    transition: none;
+  }
+}
+
+.gear-card__more {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-gold-tint);
+}
+
 .gear-card__note {
   margin: 0 0 var(--space-2);
   font-size: 0.78rem;
   color: var(--ink-on-dark-muted);
-}
-
-.gear-card__note--warn {
-  border-left: 2px solid var(--ground-line);
-  padding-left: var(--space-2);
 }
 
 .source-group {

@@ -161,10 +161,11 @@
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Foto Referensi Menyusul",
     "noReferenceImage": "Foto Referensi Menyusul",
+    "readMore": "Selengkapnya",
+    "readLess": "Tutup",
     "gearMaker": "Pembuat",
     "gearPeriod": "Periode",
     "gearEvidence": "Bukti",
-    "gearUnverified": "Belum terverifikasi",
     "level": {
       "documented": "Terdokumentasi",
       "reported": "Dilaporkan"
