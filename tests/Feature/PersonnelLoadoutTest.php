@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Models\MediaItem;
 use App\Models\WeaponVariant;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\LoadoutDemoSeeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => $this->seed(DatabaseSeeder::class));
@@ -145,4 +147,32 @@ it('loads the loadout in a constant number of queries however many items there a
     }
 
     expect($count())->toBe($few);
+});
+
+it('seeds demo loadouts that are flagged synthetic and removed by the purge command', function (): void {
+    $this->seed(LoadoutDemoSeeder::class);
+
+    $loadout = loadoutPageProps()['loadout'];
+
+    expect($loadout['counts']['total'])->toBeGreaterThan(8)
+        ->and(array_column($loadout['zones'], 'zone'))->toContain('head', 'torso', 'feet', 'weapon')
+        ->and($loadout['unitKit'])->not->toBeEmpty();
+
+    $demo = MediaItem::query()->whereNotNull('loadout_group')->get();
+
+    expect($demo)->not->toBeEmpty()
+        ->and($demo->every(fn (MediaItem $item): bool => $item->is_synthetic === true))->toBeTrue();
+
+    Artisan::call('content:purge-synthetic', ['--force' => true]);
+
+    expect(MediaItem::query()->whereNotNull('loadout_group')->count())->toBe(0);
+});
+
+it('keeps seeding the demo loadouts idempotent', function (): void {
+    $this->seed(LoadoutDemoSeeder::class);
+    $first = MediaItem::query()->whereNotNull('loadout_group')->count();
+
+    $this->seed(LoadoutDemoSeeder::class);
+
+    expect(MediaItem::query()->whereNotNull('loadout_group')->count())->toBe($first);
 });
