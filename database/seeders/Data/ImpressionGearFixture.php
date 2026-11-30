@@ -45,8 +45,8 @@ final class ImpressionGearFixture
                     'en' => 'Historical Equipment: Body Armor & Plate Carrier',
                 ],
                 'subheading' => [
-                    'id' => 'Referensi sejarah peralatan Marine Raider / MARSOC, bukan daftar belanja. Tiap vest memuat pembuat, periode, dan tingkat bukti pemakaian: Terdokumentasi (ada dokumen resmi yang menyebutnya), Dilaporkan (sumber sekunder atau komunitas). Pengadaan atau daftar kursus tidak otomatis berarti issue. Anggota M.R.T hanya memakai replika airsoft. Sumber dan kredit foto ada di Reference Library di bawah.',
-                    'en' => 'A historical reference to Marine Raider / MARSOC equipment, not a shopping list. Each vest gives its maker, period and level of evidence for MARSOC use: Documented (a primary-official source names it), Reported (secondary or community sources). Procurement or a course list does not automatically mean issue. M.R.T members field airsoft replicas only. Sources and photo credits are in the Reference Library below.',
+                    'id' => 'Sejarah peralatan Marine Raider / MARSOC. Tiap vest memuat pembuat, periode, dan sumber pemakaiannya: Terdokumentasi (disebut dokumen resmi) atau Dilaporkan (dicatat sumber sekunder dan komunitas). Klik Selengkapnya untuk detail.',
+                    'en' => 'The history of Marine Raider / MARSOC equipment. Each vest lists its maker, period and where its use is recorded: Documented (named in an official document) or Reported (recorded by secondary and community sources). Tap Read more for details.',
                 ],
             ],
         ];
@@ -66,8 +66,8 @@ final class ImpressionGearFixture
                     'en' => 'Unveiled at SHOT Show 2012; a refined version reported issued to USSOCOM by 2013',
                 ],
                 'description' => [
-                    'id' => 'Adaptive Vest System buatan Crye Precision: sistem modular dengan harness sebagai platform dasar, plate bag standar atau berpotongan MBAV, cummerbund Skeletal dua atau tiga band, padded yoke, flap depan lepasan, dan padded belt. USSOCOM dilaporkan memilih AVS bersama Eagle SOFBAV sebagai pengganti MBAV pada 2013. Bukan Assault Vest System milik USMC era CQBE, yang digantikan FSBE.',
-                    'en' => 'The Adaptive Vest System by Crye Precision: a modular system built on a harness, with standard or MBAV-cut plate bags, two- or three-band Skeletal cummerbunds, a padded yoke, detachable front flaps and a padded belt. USSOCOM is reported to have chosen the AVS, with the Eagle SOFBAV, to replace the MBAV in 2013. Not the USMC Assault Vest System of the CQBE era, which FSBE replaced.',
+                    'id' => 'Adaptive Vest System buatan Crye Precision: sistem modular dengan harness sebagai platform dasar, plate bag standar atau berpotongan MBAV, cummerbund Skeletal dua atau tiga band, padded yoke, flap depan lepasan, dan padded belt. USSOCOM dilaporkan memilih AVS bersama Eagle SOFBAV sebagai pengganti MBAV pada 2013. Terpisah dari Assault Vest System USMC era CQBE.',
+                    'en' => 'The Adaptive Vest System by Crye Precision: a modular system built on a harness, with standard or MBAV-cut plate bags, two- or three-band Skeletal cummerbunds, a padded yoke, detachable front flaps and a padded belt. USSOCOM is reported to have chosen the AVS, with the Eagle SOFBAV, to replace the MBAV in 2013. Separate from the USMC Assault Vest System of the CQBE era.',
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
@@ -118,7 +118,7 @@ final class ImpressionGearFixture
                     ['kind' => 'maker', 'label' => 'Crye Precision, Jumpable Plate Carrier (official product page)', 'url' => 'https://www.cryeprecision.com/Jumpable-Plate-Carrier'],
                     ['kind' => 'maker', 'label' => 'Crye Precision, JPC 2.0 (official product page)', 'url' => 'https://www.cryeprecision.com/JPC-2-0'],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Crye Precision three new products (JPC 2.0), 7 May 2015', 'url' => 'https://soldiersystems.net/2015/05/07/crye-precision-three-new-products/'],
-                    ['kind' => 'secondary', 'label' => 'KommandoPost, Crye Jumpable Plate Carrier (JPC) 1.0, 15 Jul 2022 (the page marks its own dates with a question mark)', 'url' => 'https://kommandopost.com/2022/07/15/crye-jumpable-plate-carrier-jpc-1-0-late-2000s-2010s/'],
+                    ['kind' => 'secondary', 'label' => 'KommandoPost, Crye Jumpable Plate Carrier (JPC) 1.0, 15 Jul 2022', 'url' => 'https://kommandopost.com/2022/07/15/crye-jumpable-plate-carrier-jpc-1-0-late-2000s-2010s/'],
                     ['kind' => 'secondary', 'label' => 'Loadout Room, Crye Precision Jumpable Plate Carrier versus the JPC 2.0, 4 Mar 2019', 'url' => 'https://loadoutroom.com/crye-precision-jumpable-plate-carrier-versus-the-crye-jumpable-plate-carrier-2-0/'],
                     ['kind' => 'community', 'label' => self::MSORT_LABEL, 'url' => self::MSORT],
                 ],
@@ -290,7 +290,7 @@ final class ImpressionGearFixture
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, SPEAR BALCS Low Visibility Body Armor Vest (LVBAV) solicitation, 23 Mar 2010', 'url' => 'https://soldiersystems.net/2010/03/23/spear-balcs-low-visibility-body-armor-vest-lbav/'],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Crye wins LVBAV contract, 21 Oct 2010', 'url' => self::SSD_CRYE_WINS],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Beez Combat Systems LBAV, 27 May 2010', 'url' => 'https://soldiersystems.net/2010/05/27/beez-combat-systems-lbav/'],
-                    ['kind' => 'secondary', 'label' => 'Project USMC, BAE Systems Low Vis Body Armor Vest, 29 Nov 2011 (German; the only source naming BAE and MARSOC)', 'url' => 'https://projectusmc.wordpress.com/2011/11/29/bae-systems-low-vis-body-armor-vest/'],
+                    ['kind' => 'secondary', 'label' => 'Project USMC, BAE Systems Low Vis Body Armor Vest, 29 Nov 2011', 'url' => 'https://projectusmc.wordpress.com/2011/11/29/bae-systems-low-vis-body-armor-vest/'],
                     ['kind' => 'secondary', 'label' => 'Webbing Babel, BAE Systems Low Visibility Body Armor Vest, 17 Apr 2015 (English translation of the Project USMC post)', 'url' => 'https://webbingbabel.blogspot.com/2015/04/bae-systems-low-visibility-body-armor.html'],
                     ['kind' => 'community', 'label' => self::MSORT_LABEL, 'url' => self::MSORT],
                 ],
