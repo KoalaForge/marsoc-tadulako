@@ -91,7 +91,8 @@ final class LoadoutDemoSeeder extends Seeder
                 ]);
 
                 if ($row['photo']) {
-                    $this->attach($item, self::PHOTOS[$row['sort'] % count(self::PHOTOS)]);
+                    // Two items carry several photos so the viewer's photo strip can be reviewed.
+                    $this->attach($item, $row['sort'], in_array($row['slug'], ['helmet', 'primary-weapon'], true) ? 3 : 1);
                 }
             }
         }
@@ -118,12 +119,17 @@ final class LoadoutDemoSeeder extends Seeder
         return compact('slug', 'id', 'en', 'captionId', 'captionEn', 'sort', 'photo') + ['group' => 'unit-kit', 'zone' => null, 'weapon' => null, 'parent' => null];
     }
 
-    private function attach(HasMedia $model, string $image): void
+    /** Tops the photos collection up to `$count`, one sample photo at a time. */
+    private function attach(HasMedia $model, int $seed, int $count): void
     {
-        if (! config('mrt.seed_media') || $model->getMedia('photos')->isNotEmpty()) {
+        if (! config('mrt.seed_media')) {
             return;
         }
 
-        $model->addMedia(database_path("seeders/images/media-demo/{$image}.jpg"))->preservingOriginal()->toMediaCollection('photos');
+        for ($i = $model->getMedia('photos')->count(); $i < $count; $i++) {
+            $image = self::PHOTOS[($seed + $i) % count(self::PHOTOS)];
+
+            $model->addMedia(database_path("seeders/images/media-demo/{$image}.jpg"))->preservingOriginal()->toMediaCollection('photos');
+        }
     }
 }
