@@ -95,6 +95,16 @@
       "feet": "Feet",
       "weapon": "Weapon"
     },
+    "viewer": {
+      "close": "Close",
+      "prev": "Previous",
+      "next": "Next",
+      "counter": "{n} / {total}",
+      "accessoryOf": "Accessory of {gear}",
+      "unitKit": "Unit kit",
+      "activity": "Related activity",
+      "label": "Equipment detail"
+    },
     "weaponCategories": {
       "rifle": "Rifle",
       "handgun": "Pistol",

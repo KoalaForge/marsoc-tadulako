@@ -95,6 +95,16 @@
       "feet": "Kaki Bawah",
       "weapon": "Senjata"
     },
+    "viewer": {
+      "close": "Tutup",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "counter": "{n} / {total}",
+      "accessoryOf": "Accessory untuk {gear}",
+      "unitKit": "Unit kit",
+      "activity": "Kegiatan terkait",
+      "label": "Detail perlengkapan"
+    },
     "weaponCategories": {
       "rifle": "Rifle",
       "handgun": "Pistol",

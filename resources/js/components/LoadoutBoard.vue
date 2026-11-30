@@ -1,13 +1,32 @@
 <script setup>
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import WaypointDiamond from './WaypointDiamond.vue'
+import LoadoutViewer from './LoadoutViewer.vue'
 import { localized } from '../lib/localized'
 
-defineProps({
+const props = defineProps({
   loadout: { type: Object, required: true },
 })
 
-const emit = defineEmits(['open'])
+const activeKey = ref(null)
+const open = (key) => {
+  activeKey.value = key
+}
+
+// The viewer walks the kit the way the board reads it: each gear, then its
+// accessories, zone after zone head to feet, then unit kit.
+const sequence = computed(() => {
+  const out = []
+  for (const z of props.loadout.zones) {
+    for (const gear of z.gear) {
+      out.push({ ...gear, zone: z.zone, parent: null, unit: false })
+      for (const acc of gear.accessories) out.push({ ...acc, zone: z.zone, parent: gear, unit: false })
+    }
+  }
+  for (const item of props.loadout.unitKit) out.push({ ...item, zone: null, parent: null, unit: true })
+  return out
+})
 
 const { t, locale } = useI18n()
 
@@ -39,7 +58,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 
         <ul class="plates">
           <li v-for="gear in zone.gear" :key="gear.key" class="gear" :class="{ 'gear--wide': gear.weapon }">
-            <button type="button" class="plate" :aria-label="plateLabel(gear)" @click="emit('open', gear.key)">
+            <button type="button" class="plate" :aria-label="plateLabel(gear)" @click="open(gear.key)">
               <span class="plate__media" :class="{ 'plate__media--empty': !gear.thumb }">
                 <img v-if="gear.thumb" :src="gear.thumb" alt="" loading="lazy" decoding="async" />
                 <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
@@ -59,7 +78,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
                   :class="{ 'accessory--empty': !acc.thumb }"
                   :aria-label="`${t('loadout.accessories')}: ${title(acc)}`"
                   :title="title(acc)"
-                  @click="emit('open', acc.key)"
+                  @click="open(acc.key)"
                 >
                   <img v-if="acc.thumb" :src="acc.thumb" alt="" loading="lazy" decoding="async" />
                 </button>
@@ -80,7 +99,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 
       <ul class="plates">
         <li v-for="item in loadout.unitKit" :key="item.key" class="gear">
-          <button type="button" class="plate" :aria-label="plateLabel(item)" @click="emit('open', item.key)">
+          <button type="button" class="plate" :aria-label="plateLabel(item)" @click="open(item.key)">
             <span class="plate__media" :class="{ 'plate__media--empty': !item.thumb }">
               <img v-if="item.thumb" :src="item.thumb" alt="" loading="lazy" decoding="async" />
               <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
@@ -93,6 +112,8 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
         </li>
       </ul>
     </div>
+
+    <LoadoutViewer v-model:activeKey="activeKey" :items="sequence" />
   </section>
 </template>
 
