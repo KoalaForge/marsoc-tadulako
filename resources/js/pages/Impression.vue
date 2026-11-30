@@ -170,8 +170,9 @@ function closePreview() {
       <EmptyState v-if="!items('library').length && !gearReferences.length" compact :message="t('empty.list')" />
       <ul v-else class="source-list">
         <li v-for="s in items('library')" :key="s.key">{{ s.label }}</li>
-        <li v-for="r in gearReferences" :key="r.url + r.label">
-          <a :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.label }}</a>
+        <li v-for="r in gearReferences" :key="r.label">
+          <a v-if="r.url" :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.label }}</a>
+          <template v-else>{{ r.label }}</template>
         </li>
       </ul>
       <p class="source-note">{{ L(blocks.library?.footnote) }}</p>
@@ -298,7 +299,7 @@ function closePreview() {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   margin-bottom: var(--space-3);
   background: var(--ground-950);
   border: 1px solid var(--ground-line);
@@ -315,7 +316,7 @@ function closePreview() {
 .gear-card__photo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   filter: grayscale(0.1) contrast(1.05);
 }
 

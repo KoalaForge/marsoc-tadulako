@@ -231,7 +231,7 @@ final class Presenter
      * Every written source and photo credit of the visible gear (each once per
      * URL and kind), for the Reference Library at the bottom of the page.
      *
-     * @return list<array{label: string, url: string}>
+     * @return list<array{label: string, url: string|null}>
      */
     public static function gearReferences(): array
     {
@@ -248,18 +248,22 @@ final class Presenter
 
             foreach ($item->getMedia('photos') as $media) {
                 $credit = $media->getCustomProperty('credit', []);
-                $url = is_array($credit) ? (string) ($credit['source_url'] ?? '') : '';
 
-                // A photo's credit is kept even when its page is also a listed source.
-                if ($url === '' || isset($refs["photo:{$url}"])) {
+                if (! is_array($credit) || ($credit['creator'] ?? '') === '') {
                     continue;
                 }
 
-                $who = implode(', ', array_filter([$credit['creator'] ?? null, $credit['unit'] ?? null, $credit['date'] ?? null]));
-                $refs["photo:{$url}"] = [
-                    'label' => "Photo, {$item->name}: {$who} ({$credit['license']})",
-                    'url' => $url,
-                ];
+                $url = (string) ($credit['source_url'] ?? '');
+                $who = implode(', ', array_filter([$credit['creator'] ?? '', $credit['unit'] ?? '', $credit['date'] ?? '']));
+                $label = "Photo, {$item->name}: {$who} ({$credit['license']})";
+
+                // A photo's credit is kept even when its page is also a listed source.
+                // A credit without a URL (an unverified reference photo) is listed as plain text, once per label.
+                $key = $url !== '' ? "photo:{$url}" : "photo-text:{$label}";
+
+                if (! isset($refs[$key])) {
+                    $refs[$key] = ['label' => $label, 'url' => $url !== '' ? $url : null];
+                }
             }
         }
 
