@@ -176,3 +176,15 @@ it('keeps seeding the demo loadouts idempotent', function (): void {
 
     expect(MediaItem::query()->whereNotNull('loadout_group')->count())->toBe($first);
 });
+
+it('still shows gear that has no body zone, in a trailing Other zone, with its accessories', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    MediaItem::query()->where('key', 'helm')->first(); // zoned gear for ordering
+    kit('mystery', 'gear'); // saved without a zone or weapon
+    kit('mystery-acc', 'accessories', ['parent_key' => 'mystery']);
+
+    $zones = loadoutPageProps()['loadout']['zones'];
+
+    expect(array_column($zones, 'zone'))->toBe(['head', 'other'])
+        ->and(array_column($zones[1]['gear'], 'key'))->toBe(['mystery']);
+});

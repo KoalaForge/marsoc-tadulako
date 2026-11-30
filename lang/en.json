@@ -93,7 +93,8 @@
       "hands": "Hands",
       "legs": "Legs",
       "feet": "Feet",
-      "weapon": "Weapon"
+      "weapon": "Weapon",
+      "other": "Other"
     },
     "viewer": {
       "close": "Close",

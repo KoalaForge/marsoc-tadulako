@@ -22,6 +22,8 @@ use Illuminate\Support\Collection;
  */
 final class LoadoutPresenter
 {
+    private const OTHER_ZONE = 'other';
+
     /**
      * @return array{
      *     counts: array{total: int, gear: int, accessories: int, unitKit: int},
@@ -62,9 +64,9 @@ final class LoadoutPresenter
             ->groupBy('parent_key');
 
         $zones = $gear
-            ->filter(fn (MediaItem $i): bool => $i->body_zone instanceof BodyZone)
-            ->groupBy(fn (MediaItem $i): string => $i->body_zone->value)
-            ->sortBy(fn (Collection $group, string $zone): int => BodyZone::from($zone)->order())
+            // Gear saved without a zone is still shown, in a trailing "other" zone.
+            ->groupBy(fn (MediaItem $i): string => $i->body_zone instanceof BodyZone ? $i->body_zone->value : self::OTHER_ZONE)
+            ->sortBy(fn (Collection $group, string $zone): int => $zone === self::OTHER_ZONE ? count(BodyZone::cases()) : BodyZone::from($zone)->order())
             ->map(fn (Collection $group, string $zone): array => [
                 'zone' => $zone,
                 'gear' => $group->map(fn (MediaItem $i): array => $shape($i) + [

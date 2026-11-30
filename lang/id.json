@@ -93,7 +93,8 @@
       "hands": "Tangan",
       "legs": "Kaki Atas",
       "feet": "Kaki Bawah",
-      "weapon": "Senjata"
+      "weapon": "Senjata",
+      "other": "Lainnya"
     },
     "viewer": {
       "close": "Tutup",
