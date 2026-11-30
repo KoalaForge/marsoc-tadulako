@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\GearItems\Tables;
 
 use App\Enums\GearGroup;
+use App\Models\GearItem;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -34,6 +35,24 @@ class GearItemsTable
                 TextColumn::make('name')
                     ->label('Nama')
                     ->wrap(),
+                // A photo needs a credit until it has a creator and a source URL
+                // (the seeded product reference photos have neither).
+                TextColumn::make('photo_status')
+                    ->label('Foto')
+                    ->state(function (GearItem $record): string {
+                        $photos = $record->getMedia('photos');
+                        $needs = $photos->filter(function ($media): bool {
+                            $credit = $media->getCustomProperty('credit', []);
+
+                            return ! is_array($credit) || blank($credit['creator'] ?? null) || blank($credit['source_url'] ?? null);
+                        })->count();
+
+                        return $needs > 0
+                            ? "{$photos->count()} foto, {$needs} perlu kredit"
+                            : "{$photos->count()} foto, lengkap";
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => str_contains($state, 'perlu kredit') ? 'warning' : 'success'),
                 TextColumn::make('sort')
                     ->label('Urutan')
                     ->sortable(),

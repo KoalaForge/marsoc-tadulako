@@ -105,3 +105,16 @@ it('edits the gear section heading from the impression content editor', function
 
     expect(PageBlock::forKey('impression.body-armor')->getTranslation('heading', 'id'))->toBe('Body Armor (edit)');
 });
+
+it('flags in the gear table which photos still need a credit', function (): void {
+    config(['mrt.seed_media' => true]);
+    (new ImpressionGearSeeder)->run();
+
+    $jpc = GearItem::query()->where('key', 'jpc')->first();
+    $jpc->addMedia(database_path('seeders/images/gear/avs-3d-mrb-eglin-2018.jpg'))->preservingOriginal()->toMediaCollection('photos');
+
+    $this->get('/admin/gear-items')
+        ->assertSuccessful()
+        ->assertSee('2 foto, 2 perlu kredit')
+        ->assertSee('2 foto, 1 perlu kredit');
+});

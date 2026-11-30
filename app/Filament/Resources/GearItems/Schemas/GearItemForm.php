@@ -68,7 +68,7 @@ class GearItemForm
 
                 SpatieMediaLibraryFileUpload::make('photos')
                     ->label('Foto')
-                    ->helperText('Hanya foto domain publik/CC. Isi kredit tiap foto di tab Foto setelah menyimpan.')
+                    ->helperText('Foto pertama tampil di kartu, seret untuk mengurutkan. Hanya foto domain publik/CC. Setelah menyimpan, isi kredit tiap foto di tab "Foto & kredit"; foto tanpa kredit tidak masuk Reference Library.')
                     ->collection('photos')
                     ->multiple()
                     ->reorderable()
