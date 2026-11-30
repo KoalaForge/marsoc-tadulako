@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\GearGroup;
 use App\Models\Concerns\HasPublishedFlag;
+use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\InteractsWithSiteMedia;
 use App\Models\Concerns\TouchesCacheVersion;
 use MongoDB\Laravel\Eloquent\Model;
@@ -21,6 +22,7 @@ use Spatie\Translatable\HasTranslations;
 final class GearItem extends Model implements HasMedia
 {
     use HasPublishedFlag;
+    use HasSlug;
     use HasTranslations;
     use InteractsWithSiteMedia;
     use TouchesCacheVersion;
@@ -55,6 +57,12 @@ final class GearItem extends Model implements HasMedia
             // would store a JSON string instead of a native BSON array.
             'sort' => 'integer',
         ];
+    }
+
+    /** The URL key is generated from the name when left empty. */
+    protected function slugAttribute(): string
+    {
+        return 'key';
     }
 
     public function getRouteKeyName(): string
