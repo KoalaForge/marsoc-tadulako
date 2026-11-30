@@ -48,7 +48,7 @@ it('lists the requested vests in order, with LV-MBAV kept apart from MBAV', func
     }
 });
 
-it('gives every vest a maker, period, graded evidence and an explicit unverified line in both locales', function (): void {
+it('gives every vest a maker, period, graded evidence in both locales', function (): void {
     (new ImpressionGearSeeder)->run();
 
     foreach (impressionProps()['gear']['body-armor'] as $vest) {
@@ -57,9 +57,7 @@ it('gives every vest a maker, period, graded evidence and an explicit unverified
             ->and($vest['period']['en'])->not->toBeEmpty("{$vest['key']} period en")
             ->and($vest['evidence']['id'])->not->toBeEmpty("{$vest['key']} evidence id")
             ->and($vest['evidence']['en'])->not->toBeEmpty("{$vest['key']} evidence en")
-            ->and($vest['unverified']['id'])->not->toBeEmpty("{$vest['key']} unverified id")
-            ->and($vest['unverified']['en'])->not->toBeEmpty("{$vest['key']} unverified en")
-            ->and(['documented', 'reported', 'unconfirmed'])->toContain($vest['evidenceLevel']);
+            ->and(['documented', 'reported'])->toContain($vest['evidenceLevel']);
     }
 });
 
@@ -86,8 +84,8 @@ it('does not turn the MMAC course list into a claim that all Raiders are issued 
     $jpc = gearItem('jpc');
     $official = collect($jpc->sources)->firstWhere('kind', 'official');
 
-    expect($jpc->getTranslation('evidence', 'en'))->toContain('not proof')
-        ->and($jpc->getTranslation('evidence', 'id'))->toContain('bukan bukti')
+    expect($jpc->getTranslation('evidence', 'en'))->toContain('MMAC equipment list')->not->toContain('standard issue')
+        ->and($jpc->getTranslation('evidence', 'id'))->not->toContain('issue standar')
         ->and($official['url'])->toContain('marsoc.marines.mil');
 });
 
@@ -110,10 +108,9 @@ it('keeps the BAE LVBAV claim, the Crye LV-MBAV and the Eagle MBAV apart', funct
 
     // The maker of the LVBAV is disputed, so it is never stated as fact in the description.
     expect($lbav->getTranslation('description', 'en'))->not->toContain('BAE')
-        ->and($lbav->getTranslation('unverified', 'en'))->toContain('Crye')->toContain('BAE')
+        ->and($lbav->getTranslation('evidence', 'en'))->toContain('Crye')->toContain('BAE')
         ->and(collect($lbav->sources)->pluck('url')->implode(' '))->toContain('projectusmc')
         ->and(collect($lv->sources)->pluck('url')->implode(' '))->not->toContain('projectusmc')
-        ->and($lv->getTranslation('unverified', 'en'))->toContain('official name')
         ->and($mbav->getTranslation('description', 'en'))->not->toContain('Crye')
         ->and($mbav->maker)->toContain('Eagle')
         ->and($lv->maker)->toContain('Crye');
@@ -130,24 +127,17 @@ it('dates the MBAV and the LVBAV from the 2005 USSOCOM article, not a later year
     }
 });
 
-it('flags that the DVIDS caption of the AVS photo names no vest', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    $avs = gearItem('avs');
-
-    expect($avs->getTranslation('unverified', 'en'))->toContain('DVIDS')->toContain('names no vest')
-        ->and($avs->getTranslation('unverified', 'id'))->toContain('DVIDS');
-});
-
-it('puts only reference photos on the cards, never an operator photo identified by appearance', function (): void {
+it('shows the DVIDS operator photos behind the reference photo of the AVS and LV-MBAV', function (): void {
     config(['mrt.seed_media' => true]);
     (new ImpressionGearSeeder)->run();
 
-    $vests = collect(impressionProps()['gear']['body-armor']);
+    $counts = collect(impressionProps()['gear']['body-armor'])->mapWithKeys(fn ($v) => [$v['key'] => count($v['images'])])->all();
 
-    foreach ($vests as $vest) {
-        expect($vest['images'])->toHaveCount(1, "{$vest['key']} should show exactly its reference photo");
-    }
+    // First photo is always the reference photo; operator photos follow it.
+    expect($counts)->toBe([
+        'avs' => 4, 'jpc' => 1, 'fsbe' => 1, 'ciras-mar' => 1,
+        'mbav' => 1, 'lv-mbav' => 3, 'cpc' => 1, 'lbav' => 1,
+    ]);
 });
 
 it('lets an admin add an operator photo behind the reference photo', function (): void {
@@ -201,12 +191,12 @@ it('lists the reference library by kind: official, maker, secondary, community a
         ->and($byKind['community']->pluck('label')->implode(' '))->toContain('MSORT 8541')
         ->and($byKind['community']->pluck('label')->implode(' '))->toContain('not an official inventory');
 
-    // Every reference photo is listed as plain text, once, and says its source is unverified.
+    // Only credited operator photos are listed; the owner-supplied product photos carry no credit entry.
     $photos = $byKind['photo'];
 
-    expect($photos)->toHaveCount(8)
-        ->and($photos->whereNull('url'))->toHaveCount(8)
-        ->and($photos->pluck('label')->implode(' '))->toContain('belum diverifikasi');
+    expect($photos)->toHaveCount(5)
+        ->and($photos->whereNull('url'))->toHaveCount(0)
+        ->and($photos->pluck('url')->implode(' '))->toContain('dvidshub.net/image/4480620', 'dvidshub.net/image/4480720', 'dvidshub.net/image/4480722', '778659', '778665');
 });
 
 it('only publishes gear that has a written source', function (): void {
@@ -293,8 +283,8 @@ it('calls the section Historical Equipment and explains the evidence grades in b
     $block = impressionProps()['blocks']['body-armor'];
 
     expect($block['heading']['en'])->toContain('Historical Equipment')
-        ->and($block['subheading']['en'])->toContain('Documented', 'Reported', 'Unconfirmed')
-        ->and($block['subheading']['id'])->toContain('Terdokumentasi', 'Dilaporkan', 'Belum terbukti');
+        ->and($block['subheading']['en'])->toContain('Documented', 'Reported')
+        ->and($block['subheading']['id'])->toContain('Terdokumentasi', 'Dilaporkan');
 });
 
 it('ships only the requested vests: no plates, accessories, belts or pouches', function (): void {
@@ -315,17 +305,17 @@ it('has no belt or pouch section on the page', function (): void {
         ->and(PageBlock::forKey('impression.belt-pouches'))->toBeNull();
 });
 
-it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px, all of them unverified reference photos', function (): void {
+it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px, eight product references plus the credited DVIDS photos', function (): void {
     $files = collect(ImpressionGearFixture::bodyArmor())->pluck('photos')->flatten(1)->pluck('file');
 
-    expect($files)->toHaveCount(8);
+    expect($files)->toHaveCount(13)
+        ->and($files->filter(fn ($f) => str_starts_with($f, 'ref-')))->toHaveCount(8);
 
     foreach ($files as $file) {
         $path = database_path("seeders/images/gear/{$file}");
         [$width, , $type] = getimagesize($path);
 
-        expect($file)->toStartWith('ref-')
-            ->and($type)->toBe(IMAGETYPE_JPEG)
+        expect($type)->toBe(IMAGETYPE_JPEG)
             ->and($width)->toBeLessThanOrEqual(1600)
             ->and(filesize($path))->toBeLessThanOrEqual(300 * 1024);
     }

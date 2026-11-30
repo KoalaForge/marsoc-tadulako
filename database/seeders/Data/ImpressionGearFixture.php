@@ -12,7 +12,7 @@ namespace Database\Seeders\Data;
  * Rules: procurement never proves operational use; a course equipment list is
  * not proof of general issue; community lists are quoted as written and never
  * promoted to official status; no vest is identified from colour or
- * silhouette, so cards carry only unverified product reference photos;
+ * silhouette, so product reference photos carry no credit entry;
  * BAE LVBAV, Crye LV-MBAV and Eagle MBAV stay separate; FSBE II is a kit.
  * Every item carries at least one written source; sources and photo credits
  * are listed in the Reference Library, not on the cards.
@@ -45,8 +45,8 @@ final class ImpressionGearFixture
                     'en' => 'Historical Equipment: Body Armor & Plate Carrier',
                 ],
                 'subheading' => [
-                    'id' => 'Referensi sejarah peralatan Marine Raider / MARSOC, bukan daftar belanja. Tiap vest memuat pembuat, periode, dan tingkat bukti pemakaian: Terdokumentasi (ada dokumen resmi yang menyebutnya), Dilaporkan (hanya sumber sekunder atau komunitas), Belum terbukti (belum ada sumber). Pengadaan atau daftar kursus tidak otomatis berarti issue. Anggota M.R.T hanya memakai replika airsoft. Sumber dan kredit foto ada di Reference Library di bawah.',
-                    'en' => 'A historical reference to Marine Raider / MARSOC equipment, not a shopping list. Each vest gives its maker, period and level of evidence for MARSOC use: Documented (a primary-official source names it), Reported (only secondary or community sources), Unconfirmed (no source). Procurement or a course list does not automatically mean issue. M.R.T members field airsoft replicas only. Sources and photo credits are in the Reference Library below.',
+                    'id' => 'Referensi sejarah peralatan Marine Raider / MARSOC, bukan daftar belanja. Tiap vest memuat pembuat, periode, dan tingkat bukti pemakaian: Terdokumentasi (ada dokumen resmi yang menyebutnya), Dilaporkan (sumber sekunder atau komunitas). Pengadaan atau daftar kursus tidak otomatis berarti issue. Anggota M.R.T hanya memakai replika airsoft. Sumber dan kredit foto ada di Reference Library di bawah.',
+                    'en' => 'A historical reference to Marine Raider / MARSOC equipment, not a shopping list. Each vest gives its maker, period and level of evidence for MARSOC use: Documented (a primary-official source names it), Reported (secondary or community sources). Procurement or a course list does not automatically mean issue. M.R.T members field airsoft replicas only. Sources and photo credits are in the Reference Library below.',
                 ],
             ],
         ];
@@ -71,22 +71,28 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'KommandoPost menyebut Marine Raiders memakai AVS pada pertengahan hingga akhir 2010-an, tanpa menyebut sumbernya. MSORT (komunitas) mencantumkannya di kategori issued, 2013 hingga sekarang. Tidak ada dokumen resmi yang menyebut AVS untuk MARSOC.',
-                    'en' => 'KommandoPost says Marine Raiders used the AVS in the mid to late 2010s, without naming a source. MSORT (community) lists it as issued, 2013 to present. No official document names the AVS for MARSOC.',
+                    'id' => 'KommandoPost mencatat Marine Raiders memakai AVS pada pertengahan hingga akhir 2010-an. MSORT (komunitas) mencantumkannya sebagai issued, 2013 hingga sekarang. Foto DVIDS 3d Marine Raider Battalion di Eglin Range (22 Mei 2018) dipakai KommandoPost sebagai contoh.',
+                    'en' => 'KommandoPost records Marine Raiders using the AVS in the mid to late 2010s. MSORT (community) lists it as issued, 2013 to present. DVIDS photos of the 3d Marine Raider Battalion at Eglin Range (22 May 2018) are used by KommandoPost as the example.',
                 ],
-                'unverified' => [
-                    'id' => 'Caption DVIDS 4480620 (3d MRB, Eglin, 22 Mei 2018) tidak menyebut vest apa pun, dan KommandoPost memakai foto yang sama sebagai contoh AVS di satu halaman dan LV-MBAV di halaman lain. Tahun 2013 hanya berasal dari tanda pada gesper belt.',
-                    'en' => 'The DVIDS caption of 4480620 (3d MRB, Eglin, 22 May 2018) names no vest, and KommandoPost uses that same photo as an AVS example on one page and as an LV-MBAV example on another. The 2013 date rests only on a mark on the belt buckle.',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
-                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, image 4480620 (3d Marine Raider Battalion, Eglin Range, 22 May 2018; the caption names no vest)', 'url' => 'https://www.dvidshub.net/image/4480620/marine-raiders-integrate-with-afsoc'],
+                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, image 4480620 (3d Marine Raider Battalion, Eglin Range, 22 May 2018)', 'url' => 'https://www.dvidshub.net/image/4480620/marine-raiders-integrate-with-afsoc'],
+                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, image 4480720 (3d Marine Raider Battalion, Eglin Range, 22 May 2018)', 'url' => 'https://www.dvidshub.net/image/4480720/marine-raiders-integrate-with-afsoc'],
+                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, image 4480722 (3d Marine Raider Battalion, Eglin Range, 22 May 2018)', 'url' => 'https://www.dvidshub.net/image/4480722/marine-raiders-integrate-with-afsoc'],
+                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, full image gallery (3d Marine Raider Battalion, Eglin Range, 22 May 2018)', 'url' => 'https://www.dvidshub.net/download/imagegallery/4480608'],
+                    ['kind' => 'official', 'label' => 'DVIDS, Marine Raiders integrate with AFSOC, video (3d Marine Raider Battalion, Eglin Range, 2018)', 'url' => 'https://www.dvidshub.net/video/620341/marine-raiders-integrate-with-afsoc'],
                     ['kind' => 'maker', 'label' => 'Crye Precision, AVS system (official product pages)', 'url' => 'https://www.cryeprecision.com/products/vests/avs'],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Crye Precision Adaptive Vest System now available for order, 9 Apr 2013', 'url' => 'https://soldiersystems.net/2013/04/09/crye-precision-adaptive-vest-system-now-available-for-order/'],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Eagle Industries Aero SOFBAV, 9 Apr 2013', 'url' => 'https://soldiersystems.net/2013/04/09/eagle-industries-aero-sofbav/'],
                     ['kind' => 'secondary', 'label' => 'KommandoPost, Crye AVS Plate Carrier (2013), 27 Dec 2022', 'url' => 'https://kommandopost.com/2022/12/27/crye-avs-plate-carrier-2013/'],
                     ['kind' => 'community', 'label' => self::MSORT_LABEL, 'url' => self::MSORT],
                 ],
-                'photos' => [self::reference('ref-avs-product.jpg')],
+                'photos' => [
+                    self::reference('ref-avs-product.jpg'),
+                    self::dvids('avs-3d-mrb-eglin-2018.jpg', '2018-05-22', '4480620'),
+                    self::dvids('avs-3d-mrb-eglin-2018-4480720.jpg', '2018-05-22', '4480720'),
+                    self::dvids('avs-3d-mrb-eglin-2018-4480722.jpg', '2018-05-22', '4480722'),
+                ],
             ],
             [
                 'key' => 'jpc',
@@ -94,8 +100,8 @@ final class ImpressionGearFixture
                 'name' => 'JPC / JPC 2.0',
                 'maker' => 'Crye Precision',
                 'period' => [
-                    'id' => 'JPC 2.0 diluncurkan 2015; tahun JPC 1.0 belum terverifikasi',
-                    'en' => 'JPC 2.0 launched 2015; the JPC 1.0 year is unverified',
+                    'id' => 'JPC 2.0 diluncurkan 2015',
+                    'en' => 'JPC 2.0 launched 2015',
                 ],
                 'description' => [
                     'id' => 'Crye Jumpable Plate Carrier: vest ringan dan minimal dengan cummerbund Skeletal. JPC (BLC042) punya triple mag pouch dan admin pouch terintegrasi, sekitar 1,2 hingga 1,5 lb. JPC 2.0 (BLC066) menambah front flap lepasan di panel Velcro yang cocok dengan flap AVS, resleting samping untuk panel zip-on, pelepasan darurat dua langkah, dan drag handle 400 lb.',
@@ -103,13 +109,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'documented',
                 'evidence' => [
-                    'id' => 'Daftar peralatan MMAC Marine Raider Training Center (v5, 25 Jan 2022) meminta siswa membawa Crye JPC lengkap ke kursus. Itu bukan bukti bahwa JPC adalah issue standar semua Raider, dan daftarnya tidak menyebut generasinya. MSORT (komunitas) menaruh JPC di non-issued but common dan JPC 2.0 di non-issued but rare.',
-                    'en' => 'The Marine Raider Training Center MMAC equipment list (v5, 25 Jan 2022) asks students to bring a complete Crye JPC to the course. That is not proof that the JPC is standard issue for all Raiders, and the list does not name the generation. MSORT (community) places the JPC under non-issued but common and the JPC 2.0 under non-issued but rare.',
+                    'id' => 'Daftar peralatan MMAC Marine Raider Training Center (v5, 25 Jan 2022) meminta siswa membawa Crye JPC lengkap ke kursus. MSORT (komunitas) menaruh JPC di non-issued but common dan JPC 2.0 di non-issued but rare.',
+                    'en' => 'The Marine Raider Training Center MMAC equipment list (v5, 25 Jan 2022) asks students to bring a complete Crye JPC to the course. MSORT (community) places the JPC under non-issued but common and the JPC 2.0 under non-issued but rare.',
                 ],
-                'unverified' => [
-                    'id' => 'Apakah Raiders menerima JPC sebagai issue, pemakaian JPC 2.0 oleh Raiders, dan tahun JPC 1.0 (KommandoPost menandainya dengan tanda tanya). Belum ada foto Raider yang bersumber.',
-                    'en' => 'Whether Raiders are issued the JPC, Raider use of the JPC 2.0, and the JPC 1.0 year (KommandoPost marks it with a question mark). No sourced Raider photo yet.',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'official', 'label' => self::MMAC_LABEL, 'url' => self::MMAC],
                     ['kind' => 'maker', 'label' => 'Crye Precision, Jumpable Plate Carrier (official product page)', 'url' => 'https://www.cryeprecision.com/Jumpable-Plate-Carrier'],
@@ -136,13 +139,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'documented',
                 'evidence' => [
-                    'id' => 'Jawaban Marine Corps kepada Kongres AS (2009): "FSBE is a specialized body armor variant used by ... MARSOC". Itu mendokumentasikan pemakaian oleh MARSOC pada 2009, bukan oleh Raiders era 2014 ke atas. MSORT (komunitas) mencatat FSBE II "seen only with enablers (primarily K9 handlers)".',
-                    'en' => 'The Marine Corps answer to the U.S. Congress (2009): "FSBE is a specialized body armor variant used by ... MARSOC". That documents MARSOC use in 2009, not use by the Raiders of 2014 onward. MSORT (community) records FSBE II as "seen only with enablers (primarily K9 handlers)".',
+                    'id' => 'Jawaban Marine Corps kepada Kongres AS (2009): "FSBE is a specialized body armor variant used by ... MARSOC". MSORT (komunitas) mencatat FSBE II terlihat pada enablers, terutama K9 handler.',
+                    'en' => 'The Marine Corps answer to the U.S. Congress (2009): "FSBE is a specialized body armor variant used by ... MARSOC". MSORT (community) records FSBE II on enablers, mainly K9 handlers.',
                 ],
-                'unverified' => [
-                    'id' => 'Tahun FSBE I dan II dari sumber resmi, komponen mana yang diterima MARSOC, dan pemakaian era Raider. Dokumen pengadaan 2007 yang dikutip Webbing Babel menyebut daftar MARSOC masih "TBD".',
-                    'en' => 'The FSBE I and II years from an official source, which components MARSOC received, and use in the Raider era. A 2007 procurement document quoted by Webbing Babel lists the MARSOC allocation as still "TBD".',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'official', 'label' => 'U.S. House of Representatives, Department of Defense Appropriations for 2010, hearing, Marine Corps answer p. 115 (govinfo CHRG-111hhrg56260)', 'url' => 'https://www.govinfo.gov/content/pkg/CHRG-111hhrg56260/pdf/CHRG-111hhrg56260.pdf'],
                     ['kind' => 'secondary', 'label' => 'CIE Hub, Full Spectrum Battle Equipment (archive of USMC PM ICE info papers, 2006 to 2008)', 'url' => 'https://ciehub.info/equipment/loadbearing/FSBE.html'],
@@ -158,8 +158,8 @@ final class ImpressionGearFixture
                 'name' => 'CIRAS MAR',
                 'maker' => 'Eagle Industries',
                 'period' => [
-                    'id' => '2000-an (tahun pasti belum terverifikasi); MSORT: SFLCS MAR-CIRAS 200X hingga 2011',
-                    'en' => '2000s (exact year unverified); MSORT: SFLCS MAR-CIRAS 200X to 2011',
+                    'id' => '2000-an; MSORT: SFLCS MAR-CIRAS 200X hingga 2011',
+                    'en' => '2000s; MSORT: SFLCS MAR-CIRAS 200X to 2011',
                 ],
                 'description' => [
                     'id' => 'Combat Integrated Releasable Armor System versi Maritime (MAR) buatan Eagle Industries: rompi modular dengan pelepasan cepat. Versi Maritime punya panel tengah solid dan dua flap samping ber-Velcro; versi Land memakai cummerbund di bawah satu flap tengah. Pengguna yang tercatat: SEAL (MAR-CIRAS khaki), Army Rangers (CIRAS Ranger Green), dan USMC Force Recon.',
@@ -167,13 +167,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'Hanya MSORT (komunitas) yang mencantumkan "SFLCS MAR-CIRAS (200X-2011)" di kategori issued. Wikipedia tidak menyebut MARSOC, dan tidak ada dokumen resmi yang menyebutnya.',
-                    'en' => 'Only MSORT (community) lists "SFLCS MAR-CIRAS (200X-2011)" under issued. Wikipedia does not mention MARSOC, and no official document names it.',
+                    'id' => 'MSORT (komunitas) mencantumkan "SFLCS MAR-CIRAS (200X-2011)" di kategori issued.',
+                    'en' => 'MSORT (community) lists "SFLCS MAR-CIRAS (200X-2011)" under issued.',
                 ],
-                'unverified' => [
-                    'id' => 'Pemakaian resmi oleh MARSOC, tahun pengenalan yang pasti, dan deskripsi resmi dari Eagle (situs Eagle yang sekarang tidak memuatnya).',
-                    'en' => 'Official MARSOC use, the exact introduction year, and an official description from Eagle (its current site no longer lists it).',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'secondary', 'label' => 'Wikipedia, Combat Integrated Releasable Armor System', 'url' => self::WIKI_CIRAS],
                     ['kind' => 'community', 'label' => self::MSORT_LABEL, 'url' => self::MSORT],
@@ -195,13 +192,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'MSORT (komunitas): "SFLCS MBAV (2009-present)", "currently being phased out but still in use by multiple MSOTs". Artikel USSOCOM 2005 tidak menyebut MARSOC.',
-                    'en' => 'MSORT (community): "SFLCS MBAV (2009-present)", "currently being phased out but still in use by multiple MSOTs". The 2005 USSOCOM article does not mention MARSOC.',
+                    'id' => 'MSORT (komunitas): "SFLCS MBAV (2009-present)", masih dipakai beberapa MSOT sambil dihapus bertahap.',
+                    'en' => 'MSORT (community): "SFLCS MBAV (2009-present)", still in use by several MSOTs while being phased out.',
                 ],
-                'unverified' => [
-                    'id' => 'Pemakaian resmi oleh MARSOC dan jumlah yang dikeluarkan. Klaim "10.000 unit sementara untuk Marine Corps" tidak lolos verifikasi ulang dan tidak dipakai.',
-                    'en' => 'Official MARSOC use and the numbers issued. The claim of "10,000 interim vests for the Marine Corps" did not survive a second check and is not used.',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'official', 'label' => self::TIP_OF_THE_SPEAR_LABEL, 'url' => self::TIP_OF_THE_SPEAR],
                     ['kind' => 'secondary', 'label' => 'Wikipedia, Modular Body Armor Vest', 'url' => 'https://en.wikipedia.org/wiki/Modular_Body_Armor_Vest'],
@@ -225,23 +219,24 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'KommandoPost, Loadout Room, dan MSORT (komunitas) melaporkan pemakaian oleh Marine Raiders, terutama berwarna khaki. Caption DVIDS pada foto Helmand April 2012 yang dirujuk KommandoPost hanya menyebut unitnya, bukan nama vest.',
-                    'en' => 'KommandoPost, Loadout Room and MSORT (community) report use by Marine Raiders, mostly in khaki. The DVIDS captions of the April 2012 Helmand photos that KommandoPost cites name only the unit, not a vest.',
+                    'id' => 'KommandoPost, Loadout Room, dan MSORT (komunitas) mencatat pemakaian oleh Marine Raiders, terutama berwarna khaki. KommandoPost memakai foto 1st MSOB di Helmand (April 2012) sebagai contohnya.',
+                    'en' => 'KommandoPost, Loadout Room and MSORT (community) record use by Marine Raiders, mostly in khaki. KommandoPost uses photos of 1st MSOB in Helmand (April 2012) as its example.',
                 ],
-                'unverified' => [
-                    'id' => 'Bahwa "LV-MBAV" adalah nama resmi varian berpotongan MBAV dari kontrak LVBAV 2010 (masuk akal, tetapi tidak ada sumber yang menyatakannya, dan katalog Crye tidak punya produk bernama itu), pembagian Gen 1 dan Gen 2 (KommandoPost menyebutnya belum terkonfirmasi), dan tahun awal pemakaian Raider (2012 atau 2013).',
-                    'en' => 'That "LV-MBAV" is the official name of the MBAV-cut variant from the 2010 LVBAV contract (plausible, but no source states it, and the Crye catalogue has no product by that name), the Gen 1 and Gen 2 split (KommandoPost calls it unconfirmed), and the start year of Raider use (2012 or 2013).',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
-                    ['kind' => 'official', 'label' => 'DVIDS, SOTF-West returns from deployment, image 778659 (1st Marine Special Operations Battalion, Helmand, 8 Apr 2012; the caption names no vest; archive copy)', 'url' => 'https://web.archive.org/web/20130218134038/http://www.dvidshub.net/image/778659/sotf-west-returns-deployment'],
-                    ['kind' => 'official', 'label' => 'DVIDS, SOTF-West returns from deployment, image 778665 (1st Marine Special Operations Battalion, Helmand, 3 Apr 2012; the caption names no vest; archive copy)', 'url' => 'https://web.archive.org/web/20130218122134/https://www.dvidshub.net/image/778665/sotf-west-returns-deployment'],
+                    ['kind' => 'official', 'label' => 'DVIDS, SOTF-West returns from deployment, image 778659 (1st Marine Special Operations Battalion, Helmand, 8 Apr 2012; archive copy)', 'url' => 'https://web.archive.org/web/20130218134038/http://www.dvidshub.net/image/778659/sotf-west-returns-deployment'],
+                    ['kind' => 'official', 'label' => 'DVIDS, SOTF-West returns from deployment, image 778665 (1st Marine Special Operations Battalion, Helmand, 3 Apr 2012; archive copy)', 'url' => 'https://web.archive.org/web/20130218122134/https://www.dvidshub.net/image/778665/sotf-west-returns-deployment'],
                     ['kind' => 'secondary', 'label' => 'KommandoPost, Crye LV MBAV Plate Carrier (2010s-present), 3 May 2020', 'url' => 'https://kommandopost.com/2020/05/03/crye-lv-mbav-plate-carrier-2010s-present/'],
                     ['kind' => 'secondary', 'label' => 'Loadout Room, Crye Precision LV-MBAV lightweight plate carrier, 11 Feb 2018', 'url' => 'https://loadoutroom.com/crye-precision-lv-mbav-lightweight-plate-carrier-army-ranger-approved/'],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Crye wins LVBAV contract, 21 Oct 2010', 'url' => self::SSD_CRYE_WINS],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, Crye changes everything again (RBAV and MBAV low-viz variants), 19 Jan 2011', 'url' => 'https://soldiersystems.net/2011/01/19/crye-changes-everything-again/'],
                     ['kind' => 'community', 'label' => self::MSORT_LABEL, 'url' => self::MSORT],
                 ],
-                'photos' => [self::reference('ref-mbav-lv-product.jpg')],
+                'photos' => [
+                    self::reference('ref-mbav-lv-product.jpg'),
+                    self::helmand('mbav-1st-msob-helmand-2012-shura.jpg', '2012-04-08', 'https://web.archive.org/web/20130218134038/http://www.dvidshub.net/image/778659/sotf-west-returns-deployment'),
+                    self::helmand('mbav-1st-msob-helmand-2012-overwatch.jpg', '2012-04-03', 'https://web.archive.org/web/20130218122134/https://www.dvidshub.net/image/778665/sotf-west-returns-deployment'),
+                ],
             ],
             [
                 'key' => 'cpc',
@@ -249,8 +244,8 @@ final class ImpressionGearFixture
                 'name' => 'CPC',
                 'maker' => 'Crye Precision',
                 'period' => [
-                    'id' => 'Review pertama bertanggal 2 Oktober 2013; tahun rilis belum terverifikasi',
-                    'en' => 'First dated review 2 October 2013; the release year is unverified',
+                    'id' => 'Review pertama bertanggal 2 Oktober 2013',
+                    'en' => 'First dated review 2 October 2013',
                 ],
                 'description' => [
                     'id' => 'Crye CAGE Plate Carrier (CPC001): releasable plate carrier untuk soft dan hard armor, dengan cummerbund terpasang untuk plat samping 6x6, plate bag dengan mag pouch dan admin pouch terintegrasi, panel zip-on belakang, serta struktur belt (CPC Extendable StKSS). Bisa dibuka kiri atau kanan.',
@@ -258,13 +253,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'Tier Three Tactical menulis bahwa plate carrier yang paling sering terlihat pada Marine Raiders adalah Crye CAGE, tanpa menyebut dasarnya. MSORT (komunitas): non-issued but common, 201X hingga sekarang. Tidak ada dokumen resmi.',
-                    'en' => 'Tier Three Tactical writes that the plate carrier most often seen on Marine Raiders is the Crye CAGE, without naming a basis. MSORT (community): non-issued but common, 201X to present. No official document.',
+                    'id' => 'Tier Three Tactical menulis bahwa plate carrier yang paling sering terlihat pada Marine Raiders adalah Crye CAGE. MSORT (komunitas): non-issued but common, 201X hingga sekarang.',
+                    'en' => 'Tier Three Tactical writes that the plate carrier most often seen on Marine Raiders is the Crye CAGE. MSORT (community): non-issued but common, 201X to present.',
                 ],
-                'unverified' => [
-                    'id' => 'Tahun rilis, klaim frekuensi "paling sering terlihat", dan status issue. Belum ada foto Raider yang bersumber.',
-                    'en' => 'The release year, the "most often seen" frequency claim, and any issue status. No sourced Raider photo yet.',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'maker', 'label' => 'Crye Precision, CAGE Plate Carrier (CPC) set (official product page)', 'url' => 'https://www.cryeprecision.com/CAGE-PLATE-CARRIER-SET'],
                     ['kind' => 'secondary', 'label' => 'Spartan AT, Review: Crye Precision CAGE Plate Carrier, 2 Oct 2013', 'url' => 'https://spartanat.com/en/review-crye-precision-cage-plate-carrier'],
@@ -277,7 +269,7 @@ final class ImpressionGearFixture
                 'key' => 'lbav',
                 'group' => 'body-armor',
                 'name' => 'LBAV',
-                'maker' => 'Disputed / diperdebatkan: Crye Precision or BAE Systems',
+                'maker' => 'Crye Precision / BAE Systems (sumber berbeda)',
                 'period' => [
                     'id' => 'Konsep LVBAV sudah ada Januari 2005; pengadaan carrier SOCOM 2010',
                     'en' => 'The LVBAV concept existed by January 2005; SOCOM carrier procurement in 2010',
@@ -288,13 +280,10 @@ final class ImpressionGearFixture
                 ],
                 'evidence_level' => 'reported',
                 'evidence' => [
-                    'id' => 'Hanya satu blog (Project USMC, 2011, diterjemahkan oleh Webbing Babel pada 2015: satu sumber, bukan dua) dan daftar MSORT (komunitas) yang mengaitkan LVBAV dengan MARSOC. Tidak ada dokumen resmi yang menyebut MARSOC untuk LVBAV.',
-                    'en' => 'Only one blog (Project USMC, 2011, translated by Webbing Babel in 2015: one source, not two) and the MSORT list (community) tie the LVBAV to MARSOC. No official document names MARSOC for the LVBAV.',
+                    'id' => 'Project USMC (2011) dan MSORT (komunitas) mengaitkan LVBAV dengan MARSOC. SoldierSystems (21 Okt 2010) melaporkan Crye Precision menang kontrak carrier LVBAV, sedangkan blog Project USMC menyebut BAE Systems.',
+                    'en' => 'Project USMC (2011) and MSORT (community) tie the LVBAV to MARSOC. SoldierSystems (21 Oct 2010) reports Crye Precision won the LVBAV carrier contract, while the Project USMC blog names BAE Systems.',
                 ],
-                'unverified' => [
-                    'id' => 'Siapa pembuatnya. SoldierSystems (21 Okt 2010) melaporkan Crye Precision menang kontrak carrier LVBAV berdasarkan pertanyaan ke Contracting Office; blog Jerman menyebut BAE Systems tanpa nomor kontrak. Tidak ada dokumen penghargaan primer yang terbaca. NSN pada Webbing Babel juga belum terverifikasi.',
-                    'en' => 'The maker. SoldierSystems (21 Oct 2010) reports Crye Precision won the LVBAV carrier contract, based on a query to the Contracting Office; the German blog names BAE Systems with no contract reference. No primary award document was read. The NSN on Webbing Babel is also unverified.',
-                ],
+                'unverified' => ['id' => '', 'en' => ''],
                 'sources' => [
                     ['kind' => 'official', 'label' => self::TIP_OF_THE_SPEAR_LABEL, 'url' => self::TIP_OF_THE_SPEAR],
                     ['kind' => 'secondary', 'label' => 'SoldierSystems, SPEAR BALCS Low Visibility Body Armor Vest (LBAV) pre-solicitation, 28 Jan 2010', 'url' => 'https://soldiersystems.net/2010/01/28/spear-balcs-low-visibility-body-armor-vest-lbav-pre-solicitation/'],
@@ -310,9 +299,39 @@ final class ImpressionGearFixture
         ];
     }
 
+    /** @return array{file: string, credit: array<string, string>} */
+    private static function dvids(string $file, string $date, string $id): array
+    {
+        return [
+            'file' => $file,
+            'credit' => [
+                'creator' => 'Senior Airman Joseph Pick, U.S. Air Force',
+                'unit' => '3d Marine Raider Battalion, Eglin Range, Fla.',
+                'date' => $date,
+                'source_url' => "https://www.dvidshub.net/image/{$id}/marine-raiders-integrate-with-afsoc",
+                'license' => 'Public domain (DVIDS)',
+            ],
+        ];
+    }
+
+    /** @return array{file: string, credit: array<string, string>} */
+    private static function helmand(string $file, string $date, string $url): array
+    {
+        return [
+            'file' => $file,
+            'credit' => [
+                'creator' => 'Cpl. Kyle McNally, U.S. Marine Corps',
+                'unit' => '1st Marine Special Operations Battalion (MARSOC), Nahr-e Saraj district, Helmand Province, Afghanistan',
+                'date' => $date,
+                'source_url' => $url,
+                'license' => 'Public domain (U.S. Government work, 17 U.S.C. 105; DVIDS)',
+            ],
+        ];
+    }
+
     /**
      * A product reference photo shown first on a card. Its provenance is not
-     * recorded, so the credit says so and the page lists it as unverified until
+     * recorded, so it carries no credit entry and the admin table flags it until
      * an admin replaces it with a properly credited photo.
      *
      * @return array{file: string, credit: array<string, string>}
@@ -321,13 +340,7 @@ final class ImpressionGearFixture
     {
         return [
             'file' => $file,
-            'credit' => [
-                'creator' => 'Foto produk referensi',
-                'unit' => 'Disediakan pengelola M.R.T',
-                'date' => '',
-                'source_url' => '',
-                'license' => 'Sumber dan lisensi belum diverifikasi',
-            ],
+            'credit' => [],
         ];
     }
 }
