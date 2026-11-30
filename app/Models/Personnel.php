@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSyntheticFlag;
 use App\Models\Concerns\InteractsWithSiteMedia;
 use App\Models\Concerns\TouchesCacheVersion;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use MongoDB\Laravel\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\Translatable\HasTranslations;
@@ -88,6 +89,19 @@ final class Personnel extends Model implements HasMedia
     public function era(): BelongsTo
     {
         return $this->belongsTo(Era::class);
+    }
+
+    /**
+     * Media items linked to this member's loadout. The link is the
+     * callsign string array on the item, not a foreign key, so reading
+     * works (Mongo matches an array field by element) but creating
+     * through this relation does not set it — use the item's own form.
+     *
+     * @return HasMany<MediaItem, $this>
+     */
+    public function loadoutItems(): HasMany
+    {
+        return $this->hasMany(MediaItem::class, 'related_member_callsigns', 'callsign');
     }
 
     public function registerMediaCollections(): void

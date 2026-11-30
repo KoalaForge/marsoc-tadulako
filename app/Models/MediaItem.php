@@ -56,6 +56,7 @@ final class MediaItem extends Model implements HasMedia
         'loadout_group',
         'body_zone',
         'parent_key',
+        'loadout_order',
         'sort',
         'is_published',
         'is_synthetic',
@@ -71,6 +72,11 @@ final class MediaItem extends Model implements HasMedia
     {
         self::saving(function (self $item): void {
             $item->normalizeLoadout();
+
+            // Stored so admin tables can sort head to feet; unit kit sorts last.
+            $item->loadout_order = $item->loadout_group === null
+                ? null
+                : ($item->body_zone?->order() ?? count(BodyZone::cases()));
         });
 
         self::saved(function (self $item): void {
@@ -85,6 +91,7 @@ final class MediaItem extends Model implements HasMedia
             'type' => MediaType::class,
             'loadout_group' => LoadoutGroup::class,
             'body_zone' => BodyZone::class,
+            'loadout_order' => 'integer',
             'sort' => 'integer',
         ];
     }
