@@ -4,6 +4,7 @@ import { usePage, Link } from '@inertiajs/vue3'
 import { useI18n } from 'vue-i18n'
 import SiteLayout from '../../layouts/SiteLayout.vue'
 import WaypointDiamond from '../../components/WaypointDiamond.vue'
+import LoadoutBoard from '../../components/LoadoutBoard.vue'
 import { withLocale } from '../../lib/routes'
 import { localized } from '../../lib/localized'
 import logoGold from '../../../images/logo/MARSOC_TADULAKO_logo_gold_transparent.svg'
@@ -13,6 +14,7 @@ defineOptions({ layout: SiteLayout })
 defineProps({
   member: { type: Object, default: null },
   relatedActivities: { type: Array, default: () => [] },
+  loadout: { type: Object, default: null },
 })
 
 const page = usePage()
@@ -51,6 +53,8 @@ const localePrefix = computed(() => page.props.locale)
       </div>
     </div>
 
+    <LoadoutBoard v-if="loadout" :loadout="loadout" />
+
     <section v-if="relatedActivities.length" class="profile__activities">
       <h2 class="section-title">{{ t('personnel.activityParticipation') }}</h2>
       <ul>
@@ -71,6 +75,12 @@ const localePrefix = computed(() => page.props.locale)
 
 <style scoped>
 .profile {
+  max-width: 1100px;
+}
+
+/* The profile card and activity list keep their reading width; the loadout board uses the full column. */
+.profile__card,
+.profile__activities {
   max-width: 760px;
 }
 

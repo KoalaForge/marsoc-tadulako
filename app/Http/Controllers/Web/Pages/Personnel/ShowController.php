@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Era;
 use App\Models\Personnel;
+use App\Support\LoadoutPresenter;
 use App\Support\Presenter;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,6 +33,7 @@ final class ShowController extends Controller
         return Inertia::render('Personnel/Show', [
             'member' => Presenter::member($member, Era::query()->find($member->era_id)),
             'relatedActivities' => Presenter::activities($activities),
+            'loadout' => LoadoutPresenter::for($member),
         ]);
     }
 }

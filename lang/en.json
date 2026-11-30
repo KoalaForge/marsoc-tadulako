@@ -77,6 +77,43 @@
     "pageLede": "Every M.R.T member carries a grid reference, a callsign, and a declared impression focus. Personal data is published only with each member's consent.",
     "activityParticipation": "Activity Participation"
   },
+  "loadout": {
+    "title": "Loadout",
+    "lede": "The member's equipment reference: primary weapon first, then head to feet.",
+    "summary": "{total} items · {gear} gear · {accessories} accessories · {unitKit} unit kit",
+    "unitKit": "Unit Kit",
+    "unitKitNote": "Shared equipment issued by the unit.",
+    "accessories": "Accessories",
+    "placeholder": "Documentation pending",
+    "zones": {
+      "head": "Head",
+      "face-eyes": "Face & Eyes",
+      "torso": "Torso",
+      "carry-rig": "Carry Rig",
+      "hands": "Hands",
+      "legs": "Legs",
+      "feet": "Feet",
+      "weapon": "Weapon",
+      "other": "Other"
+    },
+    "viewer": {
+      "close": "Close",
+      "prev": "Previous",
+      "next": "Next",
+      "counter": "{n} / {total}",
+      "accessoryOf": "Accessory of {gear}",
+      "unitKit": "Unit kit",
+      "activity": "Related activity",
+      "label": "Equipment detail"
+    },
+    "weaponCategories": {
+      "rifle": "Rifle",
+      "handgun": "Pistol",
+      "machinegun": "Machine Gun",
+      "shotgun": "Shotgun",
+      "sniper": "Sniper"
+    }
+  },
   "activities": {
     "pageTitle": "Training, Skirmish, Milsim",
     "pageKicker": "Activities — field log",

@@ -77,6 +77,43 @@
     "pageLede": "Setiap anggota M.R.T memiliki grid reference, callsign, dan fokus impresi yang dideklarasikan. Data pribadi dipublikasikan hanya dengan persetujuan masing-masing anggota.",
     "activityParticipation": "Partisipasi Kegiatan"
   },
+  "loadout": {
+    "title": "Loadout",
+    "lede": "Referensi perlengkapan anggota: senjata utama lebih dulu, lalu dari kepala sampai kaki.",
+    "summary": "{total} item · {gear} gear · {accessories} aksesori · {unitKit} unit kit",
+    "unitKit": "Unit Kit",
+    "unitKitNote": "Perlengkapan bersama yang dikeluarkan unit.",
+    "accessories": "Aksesori",
+    "placeholder": "Dokumentasi menyusul",
+    "zones": {
+      "head": "Kepala",
+      "face-eyes": "Wajah & Mata",
+      "torso": "Badan",
+      "carry-rig": "Carry Rig",
+      "hands": "Tangan",
+      "legs": "Kaki Atas",
+      "feet": "Kaki Bawah",
+      "weapon": "Senjata",
+      "other": "Lainnya"
+    },
+    "viewer": {
+      "close": "Tutup",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "counter": "{n} / {total}",
+      "accessoryOf": "Aksesori untuk {gear}",
+      "unitKit": "Unit kit",
+      "activity": "Kegiatan terkait",
+      "label": "Detail perlengkapan"
+    },
+    "weaponCategories": {
+      "rifle": "Rifle",
+      "handgun": "Pistol",
+      "machinegun": "Machine Gun",
+      "shotgun": "Shotgun",
+      "sniper": "Sniper"
+    }
+  },
   "activities": {
     "pageTitle": "Training, Skirmish, Milsim",
     "pageKicker": "Activities — catatan kegiatan",
