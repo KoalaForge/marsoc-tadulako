@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\BodyZone;
 use App\Filament\Resources\MediaItems\Pages\CreateMediaItem;
 use App\Filament\Resources\Personnels\Pages\EditPersonnel;
 use App\Filament\Resources\Personnels\RelationManagers\LoadoutRelationManager;
@@ -346,4 +347,23 @@ it('tells the editor an accessory was added', function (): void {
     Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
         ->callAction(TestAction::make('addAccessory')->table($helmet), ['title' => ['id' => 'Cover', 'en' => 'Cover']])
         ->assertNotified();
+});
+
+it('calls the weapon zone a unit, as airsoft players do, in the admin and on the public board', function (): void {
+    foreach (['id', 'en'] as $locale) {
+        $copy = json_decode((string) file_get_contents(base_path("lang/{$locale}.json")), true);
+
+        expect($copy['loadout']['zones']['weapon'])->toBe('Unit');
+    }
+
+    expect(BodyZone::Weapon->getLabel())->toContain('Unit')->not->toBe('Senjata');
+});
+
+it('explains on the board that accessories are worn on their gear', function (): void {
+    foreach (['id', 'en'] as $locale) {
+        $copy = json_decode((string) file_get_contents(base_path("lang/{$locale}.json")), true);
+
+        expect($copy['loadout'])->toHaveKeys(['accessoriesOn', 'accessoriesNote'])
+            ->and($copy['loadout']['accessoriesOn'])->toContain('{gear}');
+    }
 });

@@ -89,19 +89,19 @@ class MediaItemForm
                             ->required(fn (Get $get): bool => filled($get('related_member_callsigns')))
                             ->columnSpanFull(),
                         Select::make('weapon_id')
-                            ->label('Varian senjata')
+                            ->label('Varian unit')
                             ->options(fn (): array => WeaponVariant::query()->orderBy('sort')->pluck('name', 'key')->all())
                             ->searchable()
                             ->live()
                             ->visible(fn (Get $get): bool => self::isGroup($get, LoadoutGroup::Gear))
-                            ->helperText('Isi jika gear ini sebuah senjata — otomatis masuk zona Senjata.'),
+                            ->helperText('Isi jika gear ini sebuah unit (senjata) — otomatis masuk zona Unit.'),
                         Select::make('body_zone')
                             ->label('Zona tubuh')
                             ->options(BodyZone::class)
                             ->native(false)
                             ->visible(fn (Get $get): bool => self::isGroup($get, LoadoutGroup::Gear) && blank($get('weapon_id')))
                             ->required(fn (Get $get): bool => self::isGroup($get, LoadoutGroup::Gear) && blank($get('weapon_id')))
-                            ->helperText('Urutan tampil: senjata paling atas, lalu kepala sampai kaki.'),
+                            ->helperText('Urutan tampil: unit paling atas, lalu kepala sampai kaki.'),
                         Select::make('parent_key')
                             ->label('Gear induk')
                             ->options(fn (Get $get, ?MediaItem $record): array => MediaItem::loadoutParentOptions(

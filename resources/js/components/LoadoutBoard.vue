@@ -52,6 +52,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
     <header class="loadout__head">
       <h2 id="loadout-title" class="section-title">{{ t('loadout.title') }}</h2>
       <p class="loadout__lede">{{ t('loadout.lede') }}</p>
+      <p v-if="loadout.counts.accessories > 0" class="loadout__note">{{ t('loadout.accessoriesNote') }}</p>
       <p class="loadout__summary mono-data">{{ t('loadout.summary', loadout.counts) }}</p>
     </header>
 
@@ -79,7 +80,8 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
               </span>
             </button>
 
-            <ul v-if="gear.accessories.length" class="accessories" :aria-label="t('loadout.accessories')">
+            <ul v-if="gear.accessories.length" class="accessories" :aria-label="t('loadout.accessoriesOn', { gear: title(gear) })">
+              <li class="accessories__label mono-data">{{ t('loadout.accessoriesOn', { gear: title(gear) }) }}</li>
               <li v-for="acc in gear.accessories" :key="acc.key">
                 <button type="button" class="accessory" :aria-label="`${t('loadout.accessories')}: ${title(acc)}`" @click="open(acc.key)">
                   <span class="accessory__thumb" :class="{ 'accessory__thumb--empty': !acc.thumb }">
@@ -135,6 +137,13 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 .loadout__lede {
   max-width: var(--measure);
   margin-top: var(--space-1);
+  color: var(--ink-on-dark-muted);
+}
+
+.loadout__note {
+  max-width: var(--measure);
+  margin-top: var(--space-1);
+  font-size: 0.85rem;
   color: var(--ink-on-dark-muted);
 }
 
@@ -234,7 +243,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
   border-color: var(--gold);
 }
 
-/* The weapon is the member's primary system: a larger photo and a gold edge set it apart. */
+/* The unit (weapon) is the member's primary system: a larger photo and a gold edge set it apart. */
 .gear--wide {
   border-color: var(--grid-line-strong);
 }
@@ -357,6 +366,14 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
   gap: 0.4rem;
   border-top: 1px solid var(--ground-line);
   background: var(--ground-950);
+}
+
+.accessories__label {
+  flex: 0 0 100%;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-gold-tint);
 }
 
 .accessory {

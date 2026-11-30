@@ -33,7 +33,7 @@ enum BodyZone: string implements HasLabel
             self::Hands => 'Tangan (sarung tangan)',
             self::Legs => 'Kaki bagian atas (celana, kneepad)',
             self::Feet => 'Kaki bawah (sepatu, kaos kaki)',
-            self::Weapon => 'Senjata',
+            self::Weapon => 'Unit (senjata airsoft)',
         };
     }
 
