@@ -26,6 +26,12 @@ const preview = ref(null) // { images, name } | null
 
 const gearItems = (group) => props.gear[group] ?? []
 const gearGroups = computed(() => Object.keys(props.gear).filter((g) => gearItems(g).length))
+const refKinds = ['official', 'maker', 'secondary', 'community', 'photo']
+const refGroups = computed(() =>
+  refKinds
+    .map((kind) => ({ kind, list: props.gearReferences.filter((r) => r.kind === kind) }))
+    .filter((g) => g.list.length),
+)
 const sectionNo = (offset) => String(4 + gearGroups.value.length + offset).padStart(2, '0')
 
 function openPreview(item) {
@@ -127,8 +133,16 @@ function closePreview() {
             <span v-if="item.images.length > 1" class="photo-count mono-data">+{{ item.images.length - 1 }}</span>
           </button>
           <h3>{{ item.name }}</h3>
-          <p v-if="L(item.context)" class="gear-card__context mono-data">{{ L(item.context) }}</p>
+          <span class="gear-card__level mono-data" :class="`gear-card__level--${item.evidenceLevel}`">
+            {{ t(`impression.level.${item.evidenceLevel}`) }}
+          </span>
+          <dl class="gear-card__facts">
+            <div v-if="item.maker"><dt>{{ t('impression.gearMaker') }}</dt><dd>{{ item.maker }}</dd></div>
+            <div v-if="L(item.period)"><dt>{{ t('impression.gearPeriod') }}</dt><dd>{{ L(item.period) }}</dd></div>
+          </dl>
           <p class="gear-card__desc">{{ L(item.description) }}</p>
+          <p v-if="L(item.evidence)" class="gear-card__note"><strong>{{ t('impression.gearEvidence') }}.</strong> {{ L(item.evidence) }}</p>
+          <p v-if="L(item.unverified)" class="gear-card__note gear-card__note--warn"><strong>{{ t('impression.gearUnverified') }}.</strong> {{ L(item.unverified) }}</p>
         </article>
       </div>
     </section>
@@ -170,11 +184,16 @@ function closePreview() {
       <EmptyState v-if="!items('library').length && !gearReferences.length" compact :message="t('empty.list')" />
       <ul v-else class="source-list">
         <li v-for="s in items('library')" :key="s.key">{{ s.label }}</li>
-        <li v-for="r in gearReferences" :key="r.label">
-          <a v-if="r.url" :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.label }}</a>
-          <template v-else>{{ r.label }}</template>
-        </li>
       </ul>
+      <div v-for="g in refGroups" :key="g.kind" class="source-group">
+        <h3 class="source-group__title mono-data">{{ t(`impression.refKind.${g.kind}`) }}</h3>
+        <ul class="source-list">
+          <li v-for="r in g.list" :key="r.label">
+            <a v-if="r.url" :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.label }}</a>
+            <template v-else>{{ r.label }}</template>
+          </li>
+        </ul>
+      </div>
       <p class="source-note">{{ L(blocks.library?.footnote) }}</p>
     </section>
 
@@ -332,8 +351,64 @@ function closePreview() {
   margin-bottom: var(--space-1);
 }
 
-.gear-card__context {
+.gear-card__level {
+  display: inline-block;
   margin: 0 0 var(--space-2);
+  padding: 2px 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__level--documented {
+  color: var(--ink-gold-tint);
+  border-color: var(--ink-gold-tint);
+}
+
+.gear-card__facts {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+}
+
+.gear-card__facts div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.gear-card__facts dt {
+  flex: 0 0 4.5rem;
+  color: var(--ink-gold-tint);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding-top: 2px;
+}
+
+.gear-card__facts dd {
+  margin: 0;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__note {
+  margin: 0 0 var(--space-2);
+  font-size: 0.78rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__note--warn {
+  border-left: 2px solid var(--ground-line);
+  padding-left: var(--space-2);
+}
+
+.source-group {
+  margin-top: var(--space-3);
+}
+
+.source-group__title {
+  margin: 0 0 var(--space-1);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;

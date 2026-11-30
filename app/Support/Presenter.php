@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\GearEvidence;
 use App\Enums\GearGroup;
 use App\Enums\MediaCategory;
 use App\Enums\PersonnelStatus;
@@ -215,8 +216,12 @@ final class Presenter
             $result[$group][] = [
                 'key' => $item->key,
                 'name' => $item->name,
+                'maker' => $item->maker,
+                'period' => $item->getTranslations('period'),
                 'description' => $item->getTranslations('description'),
-                'context' => $item->getTranslations('context'),
+                'evidenceLevel' => $item->evidence_level instanceof GearEvidence ? $item->evidence_level->value : GearEvidence::Unconfirmed->value,
+                'evidence' => $item->getTranslations('evidence'),
+                'unverified' => $item->getTranslations('unverified'),
                 'images' => $item->getMedia('photos')
                     ->map(fn ($media): string => self::relativeUrl($media->hasGeneratedConversion('slider') ? $media->getUrl('slider') : $media->getUrl()))
                     ->values()
@@ -231,7 +236,7 @@ final class Presenter
      * Every written source and photo credit of the visible gear (each once per
      * URL and kind), for the Reference Library at the bottom of the page.
      *
-     * @return list<array{label: string, url: string|null}>
+     * @return list<array{kind: string, label: string, url: string|null}>
      */
     public static function gearReferences(): array
     {
@@ -241,8 +246,10 @@ final class Presenter
             foreach (self::plainList($item->sources) as $source) {
                 $url = (string) ($source['url'] ?? '');
 
-                if ($url !== '' && ! isset($refs["source:{$url}"])) {
-                    $refs["source:{$url}"] = ['label' => (string) ($source['label'] ?? $url), 'url' => $url];
+                $kind = in_array($source['kind'] ?? null, ['official', 'maker', 'secondary', 'community'], true) ? $source['kind'] : 'secondary';
+
+                if ($url !== '' && ! isset($refs["{$kind}:{$url}"])) {
+                    $refs["{$kind}:{$url}"] = ['kind' => $kind, 'label' => (string) ($source['label'] ?? $url), 'url' => $url];
                 }
             }
 
@@ -262,7 +269,7 @@ final class Presenter
                 $key = $url !== '' ? "photo:{$url}" : "photo-text:{$label}";
 
                 if (! isset($refs[$key])) {
-                    $refs[$key] = ['label' => $label, 'url' => $url !== '' ? $url : null];
+                    $refs[$key] = ['kind' => 'photo', 'label' => $label, 'url' => $url !== '' ? $url : null];
                 }
             }
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\GearEvidence;
 use App\Enums\GearGroup;
 use App\Models\Concerns\HasPublishedFlag;
 use App\Models\Concerns\HasSlug;
@@ -36,8 +37,12 @@ final class GearItem extends Model implements HasMedia
         'key',
         'group',
         'name',
+        'maker',
         'description',
-        'context',
+        'period',
+        'evidence_level',
+        'evidence',
+        'unverified',
         'sources',
         'sort',
         'is_published',
@@ -46,13 +51,16 @@ final class GearItem extends Model implements HasMedia
     /** @var list<string> */
     public array $translatable = [
         'description',
-        'context',
+        'period',
+        'evidence',
+        'unverified',
     ];
 
     protected function casts(): array
     {
         return [
             'group' => GearGroup::class,
+            'evidence_level' => GearEvidence::class,
             // 'sources' deliberately uncast — see PageBlock: the 'array' cast
             // would store a JSON string instead of a native BSON array.
             'sort' => 'integer',

@@ -37,8 +37,9 @@ it('lets an admin add gear with a generated key and written sources', function (
         ->fillForm([
             'group' => 'body-armor',
             'name' => 'Test Carrier',
+            'evidence_level' => 'reported',
             'description' => ['id' => 'Deskripsi uji', 'en' => 'Test description'],
-            'sources' => [['label' => 'Manual', 'url' => 'https://example.mil/manual']],
+            'sources' => [['label' => 'Manual', 'url' => 'https://example.mil/manual', 'kind' => 'official']],
             'is_published' => true,
         ])
         ->call('create')
@@ -48,7 +49,8 @@ it('lets an admin add gear with a generated key and written sources', function (
 
     expect($item->key)->toBe('test-carrier')
         ->and(array_is_list($item->sources))->toBeTrue()
-        ->and($item->sources[0]['url'])->toBe('https://example.mil/manual');
+        ->and($item->sources[0]['url'])->toBe('https://example.mil/manual')
+        ->and($item->sources[0]['kind'])->toBe('official');
 });
 
 it('requires at least one written source', function (): void {
@@ -111,10 +113,10 @@ it('flags in the gear table which photos still need a credit', function (): void
     (new ImpressionGearSeeder)->run();
 
     $jpc = GearItem::query()->where('key', 'jpc')->first();
-    $jpc->addMedia(database_path('seeders/images/gear/avs-3d-mrb-eglin-2018.jpg'))->preservingOriginal()->toMediaCollection('photos');
+    $jpc->addMedia(database_path('seeders/images/gear/ref-avs-product.jpg'))->preservingOriginal()->toMediaCollection('photos');
 
     $this->get('/admin/gear-items')
         ->assertSuccessful()
         ->assertSee('2 foto, 2 perlu kredit')
-        ->assertSee('2 foto, 1 perlu kredit');
+        ->assertSee('1 foto, 1 perlu kredit');
 });

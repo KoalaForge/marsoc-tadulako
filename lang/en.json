@@ -160,7 +160,23 @@
     "eraGearLabel": "Gear",
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Reference Photo Pending",
-    "noReferenceImage": "Reference Photo Pending"
+    "noReferenceImage": "Reference Photo Pending",
+    "gearMaker": "Maker",
+    "gearPeriod": "Period",
+    "gearEvidence": "Evidence",
+    "gearUnverified": "Not verified",
+    "level": {
+      "documented": "Documented",
+      "reported": "Reported",
+      "unconfirmed": "Unconfirmed"
+    },
+    "refKind": {
+      "official": "Official sources",
+      "maker": "Manufacturer documentation",
+      "secondary": "Secondary references",
+      "community": "Community research",
+      "photo": "Photo credits"
+    }
   },
   "join": {
     "pageTitle": "Report for Duty",

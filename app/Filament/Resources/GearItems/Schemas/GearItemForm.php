@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\GearItems\Schemas;
 
+use App\Enums\GearEvidence;
 use App\Enums\GearGroup;
 use App\Filament\Shared\Schemas\LocaleTabs;
 use Filament\Forms\Components\Repeater;
@@ -37,19 +38,36 @@ class GearItemForm
                     ->label('Nama')
                     ->required()
                     ->helperText('Teks biasa, bukan terjemahan — nama/designasi gear adalah istilah teknis.'),
+                TextInput::make('maker')
+                    ->label('Pembuat / maker')
+                    ->maxLength(160)
+                    ->helperText('Teks biasa, mis. Crye Precision.'),
+                Select::make('evidence_level')
+                    ->label('Tingkat bukti')
+                    ->options(GearEvidence::class)
+                    ->required()
+                    ->default(GearEvidence::Unconfirmed->value)
+                    ->native(false)
+                    ->helperText('Terdokumentasi hanya jika dokumen resmi menyebutnya. Pengadaan atau daftar kursus bukan bukti issue.'),
                 TextInput::make('sort')
                     ->label('Urutan')
                     ->numeric()
                     ->default(0),
 
                 LocaleTabs::make(fn (string $locale): array => [
-                    TextInput::make("context.{$locale}")
-                        ->label("Era / konteks ({$locale})")
-                        ->maxLength(120),
+                    TextInput::make("period.{$locale}")
+                        ->label("Periode ({$locale})")
+                        ->maxLength(200),
                     Textarea::make("description.{$locale}")
                         ->label("Deskripsi ({$locale})")
                         ->rows(3)
                         ->required($locale === 'id'),
+                    Textarea::make("evidence.{$locale}")
+                        ->label("Bukti pemakaian ({$locale})")
+                        ->rows(3),
+                    Textarea::make("unverified.{$locale}")
+                        ->label("Yang belum terverifikasi ({$locale})")
+                        ->rows(3),
                 ], label: 'Konten'),
 
                 Repeater::make('sources')
@@ -58,6 +76,17 @@ class GearItemForm
                     ->schema([
                         TextInput::make('label')->label('Judul sumber')->required(),
                         TextInput::make('url')->label('URL')->url()->required(),
+                        Select::make('kind')
+                            ->label('Jenis sumber')
+                            ->options([
+                                'official' => 'Resmi (USMC/MARSOC/USSOCOM/DVIDS)',
+                                'maker' => 'Dokumentasi pembuat',
+                                'secondary' => 'Referensi sekunder',
+                                'community' => 'Riset komunitas',
+                            ])
+                            ->default('secondary')
+                            ->required()
+                            ->native(false),
                     ])
                     ->minItems(1)
                     ->required()

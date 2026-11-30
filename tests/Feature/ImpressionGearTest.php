@@ -23,19 +23,24 @@ function gearMigration(): object
     return require database_path('migrations/2026_11_30_000000_seed_impression_gear.php');
 }
 
+function gearItem(string $key): GearItem
+{
+    return GearItem::query()->where('key', $key)->firstOrFail();
+}
+
 beforeEach(function (): void {
     (new PageBlockSeeder)->run();
 });
 
-it('lists exactly the requested vests, JPC and JPC 2.0 as one, in order, in both locales', function (): void {
+it('lists the requested vests in order, with LV-MBAV kept apart from MBAV', function (): void {
     (new ImpressionGearSeeder)->run();
 
     $props = impressionProps();
     $vests = collect($props['gear']['body-armor']);
 
     expect($props['blocks']['body-armor']['heading'])->not->toBeEmpty()
-        ->and($vests->pluck('key')->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
-        ->and($vests->pluck('name')->all())->toBe(['AVS', 'JPC / JPC 2.0', 'FSBE', 'CIRAS MAR', 'MBAV', 'CPC', 'LBAV']);
+        ->and($vests->pluck('key')->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'lv-mbav', 'cpc', 'lbav'])
+        ->and($vests->pluck('name')->all())->toBe(['AVS', 'JPC / JPC 2.0', 'FSBE / FSBE II', 'CIRAS MAR', 'MBAV', 'LV-MBAV', 'CPC', 'LBAV']);
 
     foreach ($vests as $vest) {
         expect($vest['description']['id'])->not->toBeEmpty("{$vest['key']} id")
@@ -43,29 +48,115 @@ it('lists exactly the requested vests, JPC and JPC 2.0 as one, in order, in both
     }
 });
 
-it('gives every vest a reference photo first, then the real operator photos', function (): void {
+it('gives every vest a maker, period, graded evidence and an explicit unverified line in both locales', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    foreach (impressionProps()['gear']['body-armor'] as $vest) {
+        expect($vest['maker'])->not->toBeEmpty("{$vest['key']} maker")
+            ->and($vest['period']['id'])->not->toBeEmpty("{$vest['key']} period id")
+            ->and($vest['period']['en'])->not->toBeEmpty("{$vest['key']} period en")
+            ->and($vest['evidence']['id'])->not->toBeEmpty("{$vest['key']} evidence id")
+            ->and($vest['evidence']['en'])->not->toBeEmpty("{$vest['key']} evidence en")
+            ->and($vest['unverified']['id'])->not->toBeEmpty("{$vest['key']} unverified id")
+            ->and($vest['unverified']['en'])->not->toBeEmpty("{$vest['key']} unverified en")
+            ->and(['documented', 'reported', 'unconfirmed'])->toContain($vest['evidenceLevel']);
+    }
+});
+
+it('grades the evidence per vest as the evidence matrix does', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $levels = collect(impressionProps()['gear']['body-armor'])->pluck('evidenceLevel', 'key')->all();
+
+    expect($levels)->toBe([
+        'avs' => 'reported',
+        'jpc' => 'documented',
+        'fsbe' => 'documented',
+        'ciras-mar' => 'reported',
+        'mbav' => 'reported',
+        'lv-mbav' => 'reported',
+        'cpc' => 'reported',
+        'lbav' => 'reported',
+    ]);
+});
+
+it('does not turn the MMAC course list into a claim that all Raiders are issued the JPC', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $jpc = gearItem('jpc');
+    $official = collect($jpc->sources)->firstWhere('kind', 'official');
+
+    expect($jpc->getTranslation('evidence', 'en'))->toContain('not proof')
+        ->and($jpc->getTranslation('evidence', 'id'))->toContain('bukan bukti')
+        ->and($official['url'])->toContain('marsoc.marines.mil');
+});
+
+it('describes FSBE as a kit and grounds MARSOC use in the 2009 Marine Corps answer to Congress', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $fsbe = gearItem('fsbe');
+
+    expect($fsbe->getTranslation('description', 'en'))->toContain('kit')
+        ->and($fsbe->getTranslation('description', 'en'))->toContain('not a single')
+        ->and(collect($fsbe->sources)->where('kind', 'official')->pluck('url')->implode(' '))->toContain('CHRG-111hhrg56260');
+});
+
+it('keeps the BAE LVBAV claim, the Crye LV-MBAV and the Eagle MBAV apart', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $lbav = gearItem('lbav');
+    $lv = gearItem('lv-mbav');
+    $mbav = gearItem('mbav');
+
+    // The maker of the LVBAV is disputed, so it is never stated as fact in the description.
+    expect($lbav->getTranslation('description', 'en'))->not->toContain('BAE')
+        ->and($lbav->getTranslation('unverified', 'en'))->toContain('Crye')->toContain('BAE')
+        ->and(collect($lbav->sources)->pluck('url')->implode(' '))->toContain('projectusmc')
+        ->and(collect($lv->sources)->pluck('url')->implode(' '))->not->toContain('projectusmc')
+        ->and($lv->getTranslation('unverified', 'en'))->toContain('official name')
+        ->and($mbav->getTranslation('description', 'en'))->not->toContain('Crye')
+        ->and($mbav->maker)->toContain('Eagle')
+        ->and($lv->maker)->toContain('Crye');
+});
+
+it('dates the MBAV and the LVBAV from the 2005 USSOCOM article, not a later year', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    foreach (['mbav', 'lbav'] as $key) {
+        $item = gearItem($key);
+
+        expect($item->getTranslation('period', 'en'))->toContain('2005')
+            ->and(collect($item->sources)->pluck('url')->implode(' '))->toContain('TipOfTheSpear');
+    }
+});
+
+it('flags that the DVIDS caption of the AVS photo names no vest', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $avs = gearItem('avs');
+
+    expect($avs->getTranslation('unverified', 'en'))->toContain('DVIDS')->toContain('names no vest')
+        ->and($avs->getTranslation('unverified', 'id'))->toContain('DVIDS');
+});
+
+it('puts only reference photos on the cards, never an operator photo identified by appearance', function (): void {
     config(['mrt.seed_media' => true]);
     (new ImpressionGearSeeder)->run();
 
-    $vests = collect(impressionProps()['gear']['body-armor'])->keyBy('key');
+    $vests = collect(impressionProps()['gear']['body-armor']);
 
-    foreach ($vests as $key => $vest) {
-        expect($vest['images'])->not->toBeEmpty("{$key} has no photo");
+    foreach ($vests as $vest) {
+        expect($vest['images'])->toHaveCount(1, "{$vest['key']} should show exactly its reference photo");
     }
-
-    expect($vests['avs']['images'])->toHaveCount(2)
-        ->and($vests['mbav']['images'])->toHaveCount(4)
-        ->and($vests['jpc']['images'])->toHaveCount(1)
-        ->and($vests['lbav']['images'])->toHaveCount(1);
 });
 
 it('lets an admin add an operator photo behind the reference photo', function (): void {
     config(['mrt.seed_media' => true]);
     (new ImpressionGearSeeder)->run();
-    $item = GearItem::query()->where('key', 'jpc')->first();
+    $item = gearItem('jpc');
     $before = $item->getMedia('photos')->count();
 
-    $item->addMedia(database_path('seeders/images/gear/avs-3d-mrb-eglin-2018.jpg'))
+    $item->addMedia(database_path('seeders/images/gear/ref-avs-product.jpg'))
         ->preservingOriginal()
         ->withCustomProperties(['credit' => ['creator' => 'Test Creator', 'unit' => 'Test Unit', 'date' => '2024-01-01', 'source_url' => 'https://example.mil/p', 'license' => 'Public domain']])
         ->toMediaCollection('photos');
@@ -86,33 +177,36 @@ it('keeps sources and photo credits off the cards', function (): void {
     }
 });
 
-it('lists every source and photo credit once, in the reference library data', function (): void {
+it('lists the reference library by kind: official, maker, secondary, community and photo credits', function (): void {
     config(['mrt.seed_media' => true]);
     (new ImpressionGearSeeder)->run();
 
-    $refs = collect(impressionProps()['gearReferences']);
-    $credits = $refs->filter(fn (array $r): bool => str_starts_with($r['label'], 'Photo'))->values();
-    $sources = $refs->reject(fn (array $r): bool => str_starts_with($r['label'], 'Photo'))->values();
+    $byKind = collect(impressionProps()['gearReferences'])->groupBy('kind');
 
-    expect($sources->pluck('url')->unique()->count())->toBe($sources->count())
-        ->and($sources->pluck('url')->all())->toContain(
-            'https://www.dvidshub.net/image/4480620/marine-raiders-integrate-with-afsoc',
-            'https://www.marsoc.marines.mil/Portals/31/Documents/MMAC%20Individual%20Equipment%20List.pdf',
-            'https://soldiersystems.net/2010/01/28/spear-balcs-low-visibility-body-armor-vest-lbav-pre-solicitation/',
-            'https://www.cryeprecision.com/JPC-2-0',
-        );
+    expect($byKind->keys()->sort()->values()->all())->toBe(['community', 'maker', 'official', 'photo', 'secondary']);
 
-    foreach ($sources as $ref) {
-        expect($ref['label'])->not->toBeEmpty()->and($ref['url'])->toStartWith('https://');
+    foreach (['official', 'maker', 'secondary', 'community'] as $kind) {
+        $urls = $byKind[$kind]->pluck('url');
+
+        expect($urls->unique()->count())->toBe($urls->count());
+
+        foreach ($urls as $url) {
+            expect($url)->toStartWith('https://');
+        }
     }
 
-    $operator = $credits->whereNotNull('url');
-    $reference = $credits->whereNull('url');
+    expect($byKind['official']->pluck('url')->implode(' '))->toContain('TipOfTheSpear', 'marsoc.marines.mil', 'CHRG-111hhrg56260', 'dvidshub.net/image/4480620')
+        ->and($byKind['maker']->pluck('url')->implode(' '))->toContain('cryeprecision.com/Jumpable-Plate-Carrier', 'cryeprecision.com/JPC-2-0', 'cryeprecision.com/CAGE-PLATE-CARRIER-SET', 'cryeprecision.com/products/vests/avs')
+        ->and($byKind['secondary']->pluck('url')->implode(' '))->toContain('soldiersystems.net', 'kommandopost.com', 'webbingbabel', 'loadoutroom.com')
+        ->and($byKind['community']->pluck('label')->implode(' '))->toContain('MSORT 8541')
+        ->and($byKind['community']->pluck('label')->implode(' '))->toContain('not an official inventory');
 
-    expect($operator)->toHaveCount(3)
-        ->and($operator->pluck('label')->implode(' '))->toContain('Joseph Pick', 'Kyle McNally', 'Public domain')
-        ->and($reference)->toHaveCount(7)
-        ->and($reference->pluck('label')->implode(' '))->toContain('belum diverifikasi');
+    // Every reference photo is listed as plain text, once, and says its source is unverified.
+    $photos = $byKind['photo'];
+
+    expect($photos)->toHaveCount(8)
+        ->and($photos->whereNull('url'))->toHaveCount(8)
+        ->and($photos->pluck('label')->implode(' '))->toContain('belum diverifikasi');
 });
 
 it('only publishes gear that has a written source', function (): void {
@@ -139,16 +233,14 @@ it('does not duplicate gear when the seeder runs twice', function (): void {
     $first = GearItem::query()->count();
     (new ImpressionGearSeeder)->run();
 
-    expect($first)->toBeGreaterThan(0)
+    expect($first)->toBe(8)
         ->and(GearItem::query()->count())->toBe($first);
 });
 
-it('fills the gear sections on a plain db:seed', function (): void {
+it('fills the gear section on a plain db:seed', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    $props = impressionProps();
-
-    expect(collect($props['gear']['body-armor'])->pluck('key')->all())->toContain('avs', 'lbav');
+    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())->toContain('avs', 'lbav', 'lv-mbav');
 });
 
 it('seeds through the data migration and removes only its own rows on down()', function (): void {
@@ -195,57 +287,22 @@ it('removes every seeded row and heading on down()', function (): void {
         ->and(PageBlock::forKey('impression.body-armor'))->toBeNull();
 });
 
-it('says in both locales when no source shows Raider use', function (): void {
+it('calls the section Historical Equipment and explains the evidence grades in both locales', function (): void {
     (new ImpressionGearSeeder)->run();
 
-    $noSource = GearItem::query()->whereIn('key', ['ciras-mar', 'cpc'])->get();
+    $block = impressionProps()['blocks']['body-armor'];
 
-    expect($noSource)->toHaveCount(2);
-
-    foreach ($noSource as $item) {
-        expect(strtolower($item->getTranslation('context', 'en')))->toContain('no source for raider')
-            ->and(strtolower($item->getTranslation('context', 'id')))->toContain('belum ada sumber pemakaian raider');
-    }
-});
-
-it('backs the JPC with the official MARSOC equipment list', function (): void {
-    (new ImpressionGearSeeder)->run();
-
-    $missing = collect(['jpc'])
-        ->reject(fn (string $key): bool => str_contains(
-            collect(GearItem::query()->where('key', $key)->first()->sources)->pluck('url')->implode(' '),
-            'marsoc.marines.mil',
-        ))
-        ->values()
-        ->all();
-
-    expect($missing)->toBe([]);
+    expect($block['heading']['en'])->toContain('Historical Equipment')
+        ->and($block['subheading']['en'])->toContain('Documented', 'Reported', 'Unconfirmed')
+        ->and($block['subheading']['id'])->toContain('Terdokumentasi', 'Dilaporkan', 'Belum terbukti');
 });
 
 it('ships only the requested vests: no plates, accessories, belts or pouches', function (): void {
-    $keys = collect(ImpressionGearFixture::bodyArmor())->pluck('key');
-
-    $groups = collect(ImpressionGearFixture::bodyArmor())->pluck('group')->unique()->all();
-
-    expect($keys->all())->not->toContain('plate', 'soft-armor', 'cummerbund', 'molle')
-        ->and($keys->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
-        ->and($groups)->toBe(['body-armor']);
-});
-
-it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px', function (): void {
     $rows = ImpressionGearFixture::bodyArmor();
-    $files = collect($rows)->pluck('photos')->flatten(1)->pluck('file');
 
-    expect($files->count())->toBe(11);
-
-    foreach ($files as $file) {
-        $path = database_path("seeders/images/gear/{$file}");
-        [$width, , $type] = getimagesize($path);
-
-        expect($type)->toBe(IMAGETYPE_JPEG)
-            ->and($width)->toBeLessThanOrEqual(1600)
-            ->and(filesize($path))->toBeLessThanOrEqual(300 * 1024);
-    }
+    expect(collect($rows)->pluck('key')->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'lv-mbav', 'cpc', 'lbav'])
+        ->and(collect($rows)->pluck('group')->unique()->all())->toBe(['body-armor'])
+        ->and(method_exists(ImpressionGearFixture::class, 'beltPouches'))->toBeFalse();
 });
 
 it('has no belt or pouch section on the page', function (): void {
@@ -256,4 +313,20 @@ it('has no belt or pouch section on the page', function (): void {
     expect(array_keys($props['gear']))->toBe(['body-armor'])
         ->and($props['blocks'])->not->toHaveKey('belt-pouches')
         ->and(PageBlock::forKey('impression.belt-pouches'))->toBeNull();
+});
+
+it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px, all of them unverified reference photos', function (): void {
+    $files = collect(ImpressionGearFixture::bodyArmor())->pluck('photos')->flatten(1)->pluck('file');
+
+    expect($files)->toHaveCount(8);
+
+    foreach ($files as $file) {
+        $path = database_path("seeders/images/gear/{$file}");
+        [$width, , $type] = getimagesize($path);
+
+        expect($file)->toStartWith('ref-')
+            ->and($type)->toBe(IMAGETYPE_JPEG)
+            ->and($width)->toBeLessThanOrEqual(1600)
+            ->and(filesize($path))->toBeLessThanOrEqual(300 * 1024);
+    }
 });
