@@ -26,9 +26,24 @@ const dialog = ref(null)
 const closeButton = ref(null)
 
 const index = computed(() => props.items.findIndex((i) => i.key === props.activeKey))
+
+// An item can carry several uploaded photos; the viewer shows one at a time with a strip to pick.
+const photoIndex = ref(0)
 const item = computed(() => (index.value >= 0 ? props.items[index.value] : null))
 const hasPrev = computed(() => index.value > 0)
 const hasNext = computed(() => index.value >= 0 && index.value < props.items.length - 1)
+
+const photos = computed(() => item.value?.photos ?? [])
+const currentPhoto = computed(() => photos.value[photoIndex.value] ?? { image: item.value?.image, thumb: item.value?.thumb })
+
+watch(() => props.activeKey, () => {
+  photoIndex.value = 0
+})
+
+function goPhoto(step) {
+  const next = photoIndex.value + step
+  if (next >= 0 && next < photos.value.length) photoIndex.value = next
+}
 
 const title = computed(() => (item.value ? localized(item.value.title, locale.value) : ''))
 const caption = computed(() => (item.value ? localized(item.value.caption, locale.value) : ''))
@@ -80,6 +95,12 @@ function onKeydown(e) {
   } else if (e.key === 'ArrowRight') {
     e.preventDefault()
     go(1)
+  } else if (e.key === 'ArrowUp' && photos.value.length > 1) {
+    e.preventDefault()
+    goPhoto(-1)
+  } else if (e.key === 'ArrowDown' && photos.value.length > 1) {
+    e.preventDefault()
+    goPhoto(1)
   }
 }
 
@@ -129,7 +150,7 @@ function onTouchEnd(e) {
         </button>
 
         <figure class="viewer__figure">
-          <img v-if="item.image || item.thumb" :key="item.key" :src="item.image || item.thumb" :alt="title" class="viewer__image" />
+          <img v-if="currentPhoto.image || currentPhoto.thumb" :key="`${item.key}-${photoIndex}`" :src="currentPhoto.image || currentPhoto.thumb" :alt="title" class="viewer__image" />
           <div v-else class="viewer__pending mono-data">{{ t('loadout.placeholder') }}</div>
         </figure>
 
@@ -140,6 +161,22 @@ function onTouchEnd(e) {
           </svg>
         </button>
       </div>
+
+      <ul v-if="photos.length > 1" class="viewer__strip" :aria-label="t('loadout.viewer.photos')">
+        <li v-for="(photo, i) in photos" :key="i">
+          <button
+            type="button"
+            class="viewer__thumb"
+            :class="{ 'viewer__thumb--active': i === photoIndex }"
+            :aria-label="t('loadout.viewer.photo', { n: i + 1, total: photos.length })"
+            :aria-current="i === photoIndex ? 'true' : undefined"
+            @click="photoIndex = i"
+          >
+            <img :src="photo.thumb || photo.image" alt="" loading="lazy" decoding="async" />
+          </button>
+        </li>
+        <li class="viewer__strip-count mono-data" aria-hidden="true">{{ photoIndex + 1 }} / {{ photos.length }}</li>
+      </ul>
 
       <div class="viewer__info" aria-live="polite">
         <h2 class="viewer__title">{{ title }}</h2>
@@ -277,6 +314,55 @@ function onTouchEnd(e) {
 .viewer__nav[aria-disabled='true'] {
   opacity: 0.25;
   cursor: default;
+}
+
+.viewer__strip {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  border-top: 1px solid var(--ground-line);
+  background: var(--ground-950);
+}
+
+.viewer__thumb {
+  display: block;
+  width: 3.5rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
+  background: var(--ground-800);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.viewer__thumb:hover {
+  opacity: 1;
+}
+
+.viewer__thumb--active {
+  opacity: 1;
+  border-color: var(--gold);
+}
+
+.viewer__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.viewer__strip-count {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  flex: none;
+  font-size: 0.7rem;
+  color: var(--ink-gold-tint);
 }
 
 .viewer__info {
