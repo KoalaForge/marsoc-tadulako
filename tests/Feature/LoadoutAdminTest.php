@@ -270,3 +270,32 @@ it('offers add-accessory only on gear rows', function (): void {
         ->assertActionHidden(TestAction::make('addAccessory')->table($cover))
         ->assertActionHidden(TestAction::make('addAccessory')->table($radio));
 });
+
+it('keeps the weapon link of an item that has members but no loadout group yet', function (): void {
+    $item = loadoutItem(['key' => 'plate-m4', 'weapon_id' => 'm4-test']);
+
+    expect($item->fresh()->weapon_id)->toBe('m4-test');
+});
+
+it('keeps accessories attached when the gear key is changed', function (): void {
+    $helmet = loadoutItem(['key' => 'helm-alpha', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+    loadoutItem(['key' => 'cover-alpha', 'loadout_group' => 'accessories', 'parent_key' => 'helm-alpha']);
+
+    $helmet->update(['key' => 'helm-alpha-2']);
+
+    $cover = MediaItem::query()->where('key', 'cover-alpha')->first();
+
+    expect($cover->parent_key)->toBe('helm-alpha-2')
+        ->and($cover->body_zone->value)->toBe('head');
+});
+
+it('creates an accessory from the relation manager as an unpublished draft', function (): void {
+    $this->actingAs(loadoutAdmin());
+    $member = loadoutMember('ALPHA');
+    $helmet = loadoutItem(['key' => 'helm', 'loadout_group' => 'gear', 'body_zone' => 'head']);
+
+    Livewire::test(LoadoutRelationManager::class, ['ownerRecord' => $member, 'pageClass' => EditPersonnel::class])
+        ->callAction(TestAction::make('addAccessory')->table($helmet), ['title' => ['id' => 'Cover helm', 'en' => 'Helmet cover']]);
+
+    expect(MediaItem::query()->where('parent_key', 'helm')->first()->is_published)->toBeFalse();
+});

@@ -40,7 +40,9 @@ class LoadoutRelationManager extends RelationManager
             ->groups([
                 Group::make('body_zone')
                     ->label('Zona tubuh')
-                    ->getTitleFromRecordUsing(fn (MediaItem $record): string => $record->body_zone?->getLabel() ?? 'Unit kit')
+                    ->getTitleFromRecordUsing(fn (MediaItem $record): string => $record->loadout_group === LoadoutGroup::UnitKit
+                        ? 'Unit kit'
+                        : ($record->body_zone?->getLabel() ?? 'Tanpa zona'))
                     ->orderQueryUsing(fn (Builder $query, string $direction) => $query->orderBy('loadout_order', $direction))
                     ->collapsible(),
             ])
@@ -70,7 +72,7 @@ class LoadoutRelationManager extends RelationManager
                     ->icon('heroicon-o-plus')
                     ->visible(fn (MediaItem $record): bool => $record->loadout_group === LoadoutGroup::Gear)
                     ->modalHeading(fn (MediaItem $record): string => 'Accessory untuk '.$record->getTranslation('title', 'id', useFallbackLocale: true))
-                    ->modalDescription('Foto dan caption bisa ditambahkan setelahnya lewat Edit. Sebelum ada foto, item tampil sebagai "dokumentasi menyusul".')
+                    ->modalDescription('Dibuat sebagai draf (belum terbit). Tambahkan foto dan caption lewat Edit, lalu terbitkan.')
                     ->schema([
                         LocaleTabs::make(fn (string $locale): array => [
                             TextInput::make("title.{$locale}")
@@ -89,6 +91,7 @@ class LoadoutRelationManager extends RelationManager
                             'related_member_callsigns' => [$member->callsign],
                             'loadout_group' => LoadoutGroup::Accessories,
                             'parent_key' => $record->key,
+                            'is_published' => false,
                         ]);
                     }),
                 Action::make('edit')
