@@ -8,6 +8,7 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\LoadoutDemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => $this->seed(DatabaseSeeder::class));
 
@@ -198,4 +199,51 @@ it('puts the weapon zone first, then the body zones head to feet', function (): 
     $loadout = loadoutPageProps()['loadout'];
 
     expect(array_column($loadout['zones'], 'zone'))->toBe(['weapon', 'head', 'feet']);
+});
+
+it('ships every uploaded photo of an item, in upload order, not just the first', function (): void {
+    Storage::fake('public');
+    $helm = kit('helm', 'gear', ['body_zone' => 'head']);
+
+    foreach (['training-day-1', 'skirmish-1', 'milsim-event-1'] as $name) {
+        $helm->addMedia(database_path("seeders/images/media-demo/{$name}.jpg"))->preservingOriginal()->toMediaCollection('photos');
+    }
+
+    $gear = loadoutPageProps()['loadout']['zones'][0]['gear'][0];
+
+    expect($gear['photos'])->toHaveCount(3)
+        ->and($gear['photos'][0])->toHaveKeys(['thumb', 'image'])
+        ->and($gear['photos'][0]['image'])->toContain('/storage/')
+        ->and($gear['photos'][0]['image'])->not->toBe($gear['photos'][1]['image'])
+        ->and($gear['thumb'])->toBe($gear['photos'][0]['thumb']);
+});
+
+it('sends an empty photo list for an item with no photo', function (): void {
+    kit('helm', 'gear', ['body_zone' => 'head']);
+
+    $gear = loadoutPageProps()['loadout']['zones'][0]['gear'][0];
+
+    expect($gear['photos'])->toBe([])->and($gear['thumb'])->toBeNull();
+});
+
+it('does not add queries for extra photos', function (): void {
+    Storage::fake('public');
+    $count = function (): int {
+        $connection = DB::connection('mongodb');
+        $connection->flushQueryLog();
+        $connection->enableQueryLog();
+        loadoutPageProps();
+
+        return count($connection->getQueryLog());
+    };
+
+    $helm = kit('helm', 'gear', ['body_zone' => 'head']);
+    $count();
+    $few = $count();
+
+    foreach (['training-day-1', 'skirmish-1', 'milsim-event-1'] as $name) {
+        $helm->addMedia(database_path("seeders/images/media-demo/{$name}.jpg"))->preservingOriginal()->toMediaCollection('photos');
+    }
+
+    expect($count())->toBe($few);
 });
