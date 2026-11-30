@@ -110,7 +110,15 @@ final class LoadoutPresenter
     {
         $weapon = $weapons->get($item->weapon_id);
         $activity = $activities->get($item->related_activity_slug);
-        $first = $item->getFirstMedia('photos');
+        // Every uploaded photo, in upload order. `thumb` / `image` stay as the
+        // first photo so the board card needs nothing more than the cover.
+        $photos = $item->getMedia('photos')
+            ->map(fn ($media): array => [
+                'thumb' => self::photo($media, 'tile'),
+                'image' => self::photo($media, 'zoom'),
+            ])
+            ->values()
+            ->all();
 
         return [
             'key' => $item->key,
@@ -118,8 +126,9 @@ final class LoadoutPresenter
             'title' => $item->getTranslations('title'),
             'caption' => $item->getTranslations('caption'),
             'year' => $item->year_label,
-            'thumb' => self::photo($first, 'tile'),
-            'image' => self::photo($first, 'zoom'),
+            'photos' => $photos,
+            'thumb' => $photos[0]['thumb'] ?? null,
+            'image' => $photos[0]['image'] ?? null,
             'weapon' => $weapon === null ? null : [
                 'name' => $weapon->name,
                 'category' => $weapon->category instanceof \BackedEnum ? $weapon->category->value : $weapon->category,
