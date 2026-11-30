@@ -7,12 +7,14 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasLabel;
 
 /**
- * Where a gear item sits on the body, declared head to feet. Case order is
- * part of the contract: the public loadout board reads zones top to bottom
- * in this order (see `order()`).
+ * Where a gear item sits. The weapon is the member's primary system and
+ * leads the board; the body zones then run head to feet. Case order is part
+ * of the contract: the public loadout board reads zones top to bottom in
+ * this order (see `order()`).
  */
 enum BodyZone: string implements HasLabel
 {
+    case Weapon = 'weapon';
     case Head = 'head';
     case FaceEyes = 'face-eyes';
     case Torso = 'torso';
@@ -20,7 +22,6 @@ enum BodyZone: string implements HasLabel
     case Hands = 'hands';
     case Legs = 'legs';
     case Feet = 'feet';
-    case Weapon = 'weapon';
 
     public function getLabel(): string
     {
@@ -36,7 +37,7 @@ enum BodyZone: string implements HasLabel
         };
     }
 
-    /** Position in the head-to-feet reading order, starting at 0. */
+    /** Position in the board's reading order (weapon first, then head to feet), starting at 0. */
     public function order(): int
     {
         return array_search($this, self::cases(), true);

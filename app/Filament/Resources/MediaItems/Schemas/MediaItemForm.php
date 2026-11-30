@@ -101,7 +101,7 @@ class MediaItemForm
                             ->native(false)
                             ->visible(fn (Get $get): bool => self::isGroup($get, LoadoutGroup::Gear) && blank($get('weapon_id')))
                             ->required(fn (Get $get): bool => self::isGroup($get, LoadoutGroup::Gear) && blank($get('weapon_id')))
-                            ->helperText('Urutan tampil dari kepala ke kaki.'),
+                            ->helperText('Urutan tampil: senjata paling atas, lalu kepala sampai kaki.'),
                         Select::make('parent_key')
                             ->label('Gear induk')
                             ->options(fn (Get $get, ?MediaItem $record): array => MediaItem::loadoutParentOptions(

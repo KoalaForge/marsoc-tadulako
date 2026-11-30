@@ -79,7 +79,7 @@
   },
   "loadout": {
     "title": "Loadout",
-    "lede": "Referensi perlengkapan anggota, dibaca dari kepala sampai kaki.",
+    "lede": "Referensi perlengkapan anggota: senjata utama lebih dulu, lalu dari kepala sampai kaki.",
     "summary": "{total} item · {gear} gear · {accessories} aksesori · {unitKit} unit kit",
     "unitKit": "Unit Kit",
     "unitKitNote": "Perlengkapan bersama yang dikeluarkan unit.",

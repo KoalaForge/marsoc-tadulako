@@ -73,7 +73,7 @@ final class MediaItem extends Model implements HasMedia
         self::saving(function (self $item): void {
             $item->normalizeLoadout();
 
-            // Stored so admin tables can sort head to feet; unit kit sorts last.
+            // Stored so admin tables can sort in board order (weapon, then head to feet); unit kit sorts last.
             $item->loadout_order = $item->loadout_group === null
                 ? null
                 : ($item->body_zone?->order() ?? count(BodyZone::cases()));

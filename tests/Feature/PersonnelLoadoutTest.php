@@ -188,3 +188,14 @@ it('still shows gear that has no body zone, in a trailing Other zone, with its a
     expect(array_column($zones, 'zone'))->toBe(['head', 'other'])
         ->and(array_column($zones[1]['gear'], 'key'))->toBe(['mystery']);
 });
+
+it('puts the weapon zone first, then the body zones head to feet', function (): void {
+    WeaponVariant::create(['key' => 'mk18-order', 'category' => 'rifle', 'name' => 'Mk18']);
+    kit('boots', 'gear', ['body_zone' => 'feet']);
+    kit('helm', 'gear', ['body_zone' => 'head']);
+    kit('rifle', 'gear', ['weapon_id' => 'mk18-order']);
+
+    $loadout = loadoutPageProps()['loadout'];
+
+    expect(array_column($loadout['zones'], 'zone'))->toBe(['weapon', 'head', 'feet']);
+});

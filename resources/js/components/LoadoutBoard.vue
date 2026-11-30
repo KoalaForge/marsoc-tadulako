@@ -15,7 +15,7 @@ const open = (key) => {
 }
 
 // The viewer walks the kit the way the board reads it: each gear, then its
-// accessories, zone after zone head to feet, then unit kit.
+// accessories, zone after zone (weapon first, then head to feet), then unit kit.
 const sequence = computed(() => {
   const out = []
   for (const z of props.loadout.zones) {

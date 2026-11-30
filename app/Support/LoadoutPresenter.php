@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Shapes a member's loadout for the public profile page: published media
- * items linked to the member, grouped head to feet with accessories nested
+ * items linked to the member, grouped by zone (weapon first, then head to feet) with accessories nested
  * under their gear, and unit kit kept apart.
  *
  * Loads in a constant number of queries (items, weapons, activities, media)
