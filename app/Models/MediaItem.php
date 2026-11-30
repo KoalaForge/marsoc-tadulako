@@ -121,7 +121,9 @@ final class MediaItem extends Model implements HasMedia
             $this->parent_key = null;
         }
 
-        if ($group !== LoadoutGroup::Gear) {
+        // Only an item already classified as non-gear drops its weapon link;
+        // one with no group yet may be a plain equipment photo that uses it.
+        if ($group !== null && $group !== LoadoutGroup::Gear) {
             $this->weapon_id = null;
         }
 
@@ -159,11 +161,17 @@ final class MediaItem extends Model implements HasMedia
     /** Re-saves a gear item's accessories so they follow its zone. */
     private function syncAccessories(): void
     {
-        if (! $this->wasChanged(['body_zone', 'weapon_id', 'loadout_group'])) {
+        if (! $this->wasChanged(['body_zone', 'weapon_id', 'loadout_group', 'key'])) {
             return;
         }
 
-        self::query()->where('parent_key', $this->key)->get()->each->save();
+        // Accessories still point at the key this item had before the save.
+        $previousKey = $this->getOriginal('key') ?? $this->key;
+
+        self::query()->where('parent_key', $previousKey)->get()->each(function (self $child): void {
+            $child->parent_key = $this->key;
+            $child->save();
+        });
     }
 
     /**
