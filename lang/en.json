@@ -84,6 +84,7 @@
     "unitKit": "Unit Kit",
     "unitKitNote": "Shared equipment issued by the unit.",
     "accessories": "Accessories",
+    "photosCount": "{n} photos",
     "placeholder": "Documentation pending",
     "zones": {
       "head": "Head",
@@ -97,6 +98,8 @@
       "other": "Other"
     },
     "viewer": {
+      "photos": "Photos",
+      "photo": "Photo {n} of {total}",
       "close": "Close",
       "prev": "Previous",
       "next": "Next",

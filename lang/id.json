@@ -84,6 +84,7 @@
     "unitKit": "Unit Kit",
     "unitKitNote": "Perlengkapan bersama yang dikeluarkan unit.",
     "accessories": "Aksesori",
+    "photosCount": "{n} foto",
     "placeholder": "Dokumentasi menyusul",
     "zones": {
       "head": "Kepala",
@@ -97,6 +98,8 @@
       "other": "Lainnya"
     },
     "viewer": {
+      "photos": "Foto",
+      "photo": "Foto {n} dari {total}",
       "close": "Tutup",
       "prev": "Sebelumnya",
       "next": "Berikutnya",

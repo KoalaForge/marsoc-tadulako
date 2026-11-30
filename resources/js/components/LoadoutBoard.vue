@@ -37,7 +37,12 @@ const designation = (item) =>
 
 const caption = (item) => localized(item.caption, locale.value) || ''
 
-const plateLabel = (item) => [title(item), designation(item)].filter(Boolean).join(', ')
+const photoCount = (item) => item.photos?.length ?? 0
+
+const plateLabel = (item) =>
+  [title(item), designation(item), photoCount(item) > 1 ? t('loadout.photosCount', { n: photoCount(item) }) : '']
+    .filter(Boolean)
+    .join(', ')
 
 const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 </script>
@@ -64,6 +69,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
               <span class="plate__media" :class="{ 'plate__media--empty': !gear.thumb }">
                 <img v-if="gear.thumb" :src="gear.thumb" alt="" loading="lazy" decoding="async" />
                 <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
+                <span v-if="photoCount(gear) > 1" class="plate__count mono-data" aria-hidden="true">{{ t('loadout.photosCount', { n: photoCount(gear) }) }}</span>
               </span>
               <span class="plate__body">
                 <span class="plate__title">{{ title(gear) }}</span>
@@ -101,6 +107,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
             <span class="plate__media" :class="{ 'plate__media--empty': !item.thumb }">
               <img v-if="item.thumb" :src="item.thumb" alt="" loading="lazy" decoding="async" />
               <span v-else class="plate__pending mono-data">{{ t('loadout.placeholder') }}</span>
+              <span v-if="photoCount(item) > 1" class="plate__count mono-data" aria-hidden="true">{{ t('loadout.photosCount', { n: photoCount(item) }) }}</span>
             </span>
             <span class="plate__body">
               <span class="plate__title">{{ title(item) }}</span>
@@ -280,6 +287,19 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
   display: grid;
   place-items: center;
   border-right: 1px dashed var(--ground-line);
+}
+
+.plate__count {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-gold-tint);
+  background: rgb(4 13 26 / 0.82);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
 }
 
 .plate__pending {
