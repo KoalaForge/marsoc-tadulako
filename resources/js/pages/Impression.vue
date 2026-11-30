@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SiteLayout from '../layouts/SiteLayout.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -13,6 +13,7 @@ const props = defineProps({
   blocks: { type: Object, default: () => ({}) },
   eras: { type: Array, default: () => [] },
   weaponCategories: { type: Array, default: () => [] },
+  gear: { type: Object, default: () => ({}) },
 })
 
 const { t, locale } = useI18n()
@@ -21,6 +22,12 @@ const L = (field) => localized(field, locale.value)
 const items = (key) => props.blocks[key]?.items ?? []
 
 const preview = ref(null) // { images, name } | null
+
+const gearItems = (group) => props.gear[group] ?? []
+const gearGroups = computed(() => Object.keys(props.gear).filter((g) => gearItems(g).length))
+const sectionNo = (offset) => String(4 + gearGroups.value.length + offset).padStart(2, '0')
+const gearPreview = (item) => ({ name: item.name, images: item.photos.map((p) => p.url) })
+const creditLine = (c) => [c?.creator, c?.unit, c?.date].filter(Boolean).join(' · ')
 
 function openPreview(item) {
   if (!item.images?.length) return
@@ -101,9 +108,52 @@ function closePreview() {
       </div>
     </section>
 
+    <section v-for="(group, gi) in gearGroups" :key="group" class="manual-section">
+      <div class="manual-section__head">
+        <span class="manual-section__n mono-data">{{ String(4 + gi).padStart(2, '0') }}</span>
+        <h2 class="manual-section__title">{{ L(blocks[group]?.heading) }}</h2>
+      </div>
+      <p v-if="L(blocks[group]?.subheading)" class="section-lede">{{ L(blocks[group]?.subheading) }}</p>
+      <EmptyState v-if="!gearItems(group).length" compact :message="t('empty.list')" />
+      <div v-else class="gear-grid">
+        <article v-for="item in gearItems(group)" :key="item.key" class="gear-card">
+          <button
+            type="button"
+            class="gear-card__photo"
+            :class="{ 'gear-card__photo--empty': !item.photos.length }"
+            @click="item.photos.length && openPreview(gearPreview(item))"
+          >
+            <img v-if="item.photos.length" :src="item.photos[0].url" :alt="item.name" />
+            <span v-else class="mono-data">{{ t('impression.noReferenceImage') }}</span>
+            <span v-if="item.photos.length > 1" class="photo-count mono-data">+{{ item.photos.length - 1 }}</span>
+          </button>
+          <h3>{{ item.name }}</h3>
+          <p v-if="L(item.context)" class="gear-card__context mono-data">{{ L(item.context) }}</p>
+          <p class="gear-card__desc">{{ L(item.description) }}</p>
+          <ul v-if="item.photos.length" class="gear-card__credits">
+            <li v-for="(photo, pi) in item.photos" :key="photo.url">
+              {{ t('impression.photoCredit') }} {{ pi + 1 }}: {{ creditLine(photo.credit) }}
+              <template v-if="photo.credit?.source_url">
+                ·
+                <a :href="photo.credit.source_url" target="_blank" rel="noopener noreferrer">{{ photo.credit.license || photo.credit.source_url }}</a>
+              </template>
+            </li>
+          </ul>
+          <div v-if="item.sources.length" class="gear-card__sources">
+            <span class="mono-data">{{ t('impression.gearSources') }}</span>
+            <ul>
+              <li v-for="src in item.sources" :key="src.url">
+                <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="manual-section">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">04</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(0) }}</span>
         <h2 class="manual-section__title">{{ L(blocks.headgear?.heading) }}</h2>
       </div>
       <EmptyState v-if="!items('headgear').length" compact :message="t('empty.list')" />
@@ -117,7 +167,7 @@ function closePreview() {
 
     <section class="manual-section">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">05</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(1) }}</span>
         <h2 class="manual-section__title">{{ L(blocks['eye-protection']?.heading) }}</h2>
       </div>
       <EmptyState v-if="!items('eye-protection').length" compact :message="t('empty.list')" />
@@ -131,7 +181,7 @@ function closePreview() {
 
     <section class="manual-section manual-section--library">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">06</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(2) }}</span>
         <h2 class="manual-section__title">{{ L(blocks.library?.heading) }}</h2>
       </div>
       <p class="section-lede">{{ L(blocks.library?.subheading) }}</p>
@@ -241,6 +291,97 @@ function closePreview() {
   margin: 0;
   font-size: 0.85rem;
   color: var(--ink-on-dark-muted);
+}
+
+.gear-grid {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.gear-card {
+  padding: var(--space-4);
+  background: var(--ground-900);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-md);
+}
+
+.gear-card__photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-3);
+  background: var(--ground-950);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.gear-card__photo--empty {
+  cursor: default;
+}
+
+.gear-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.1) contrast(1.05);
+}
+
+.gear-card__photo span.mono-data {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin-bottom: var(--space-1);
+}
+
+.gear-card__context {
+  margin: 0 0 var(--space-2);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-gold-tint);
+}
+
+.gear-card__desc {
+  margin: 0 0 var(--space-3);
+  font-size: 0.85rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__credits {
+  margin: 0 0 var(--space-2);
+  padding-left: 1rem;
+  font-size: 0.7rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__sources {
+  margin: 0 0 var(--space-2);
+  font-size: 0.7rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__sources ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+}
+
+.gear-card a {
+  color: var(--ink-gold-tint);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .weapon-categories {
@@ -404,6 +545,7 @@ function closePreview() {
 @media (max-width: 860px) {
   .era-grid,
   .weapon-grid,
+  .gear-grid,
   .headgear-list {
     grid-template-columns: 1fr;
   }
