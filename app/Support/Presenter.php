@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\GearGroup;
 use App\Enums\MediaCategory;
 use App\Enums\PersonnelStatus;
 use App\Enums\WeaponCategory;
 use App\Models\Activity;
 use App\Models\Era;
+use App\Models\GearItem;
 use App\Models\MediaItem;
 use App\Models\Personnel;
 use App\Models\Publication;
@@ -183,6 +185,52 @@ final class Presenter
                     'name' => $w->name,
                     'images' => self::photoUrls($w),
                 ])->values()->all(),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Published gear per Impression group, each item with its written
+     * sources and credited photos.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function gear(): array
+    {
+        $result = [];
+
+        foreach (GearGroup::cases() as $group) {
+            $result[$group->value] = [];
+        }
+
+        $items = GearItem::query()->where('is_published', true)->orderBy('sort')->get();
+        $items->loadMissing('media');
+
+        foreach ($items as $item) {
+            $group = $item->group instanceof GearGroup ? $item->group->value : (string) $item->group;
+            $sources = self::plainList($item->sources);
+
+            // Policy: gear without a written source is never shown, however it got published.
+            if (! array_key_exists($group, $result) || $sources === []) {
+                continue;
+            }
+
+            $result[$group][] = [
+                'key' => $item->key,
+                'name' => $item->name,
+                'description' => $item->getTranslations('description'),
+                'context' => $item->getTranslations('context'),
+                'sources' => $sources,
+                'photos' => $item->getMedia('photos')->map(function ($media): array {
+                    $credit = $media->getCustomProperty('credit', []);
+
+                    return [
+                        'url' => self::relativeUrl($media->hasGeneratedConversion('slider') ? $media->getUrl('slider') : $media->getUrl()),
+                        'credit' => is_array($credit) ? $credit : [],
+                    ];
+                })->values()->all(),
             ];
         }
 
