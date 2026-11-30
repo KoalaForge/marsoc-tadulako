@@ -120,3 +120,62 @@ it('keeps the section heading on down() while admin-added gear still uses it', f
 
     expect(PageBlock::forKey('impression.body-armor'))->toBeNull();
 });
+
+it('shows belt & pouches with every item grouped by a function', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $props = impressionProps();
+    $items = collect($props['gear']['belt-pouches']);
+
+    expect($props['blocks']['belt-pouches']['heading'])->not->toBeEmpty()
+        ->and($items->pluck('key')->all())->toContain('padded-war-belt-fsbe', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'medical-ifak')
+        ->and($items->pluck('function')->filter()->count())->toBe($items->count())
+        ->and($items->pluck('function')->unique()->values()->all())->toBe(['belt', 'magazine', 'grenade', 'medical']);
+});
+
+it('lists the researched body armor beside AVS', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    expect(collect(impressionProps()['gear']['body-armor'])->pluck('key')->all())
+        ->toBe(['avs', 'fsbe', 'mbav', 'plate', 'soft-armor', 'cummerbund', 'molle']);
+});
+
+it('never claims Raider use for gear whose sources do not show it', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    $generic = GearItem::query()->whereIn('key', ['plate', 'molle', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get();
+
+    expect($generic)->toHaveCount(6);
+
+    foreach ($generic as $item) {
+        expect(strtolower($item->getTranslation('context', 'en').' '.$item->getTranslation('description', 'en')))
+            ->toMatch('/not raider|do not mention|general reference|not a raider/', "{$item->key} must say it is not Raider-specific");
+    }
+});
+
+it('removes the new belt and pouch rows and their heading on down()', function (): void {
+    gearMigration()->up();
+    gearMigration()->down();
+
+    expect(GearItem::query()->count())->toBe(0)
+        ->and(PageBlock::forKey('impression.belt-pouches'))->toBeNull()
+        ->and(PageBlock::forKey('impression.body-armor'))->toBeNull();
+});
+
+it('orders belt and pouch groups by function, whatever the sort values', function (): void {
+    (new ImpressionGearSeeder)->run();
+    GearItem::query()->create(['key' => 'radio-test', 'group' => 'belt-pouches', 'function' => 'radio', 'name' => 'Radio Test', 'sort' => 1, 'is_published' => true, 'sources' => [['label' => 'M', 'url' => 'https://example.mil/m']]]);
+
+    $functions = collect(impressionProps()['gear']['belt-pouches'])->pluck('function')->unique()->values()->all();
+
+    expect($functions)->toBe(['belt', 'magazine', 'grenade', 'radio', 'medical']);
+});
+
+it('states the generic-item disclaimer in Indonesian too', function (): void {
+    (new ImpressionGearSeeder)->run();
+
+    foreach (GearItem::query()->whereIn('key', ['plate', 'molle', 'mag-rifle-30rd-double', 'grenade-frag-m67', 'grenade-40mm', 'medical-ifak'])->get() as $item) {
+        expect(strtolower($item->getTranslation('context', 'id').' '.$item->getTranslation('description', 'id')))
+            ->toMatch('/bukan khusus raider|tidak menyebut|referensi umum|bukan klaim raider/', "{$item->key} id text must say it is not Raider-specific");
+    }
+});

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\GearFunction;
 use App\Enums\GearGroup;
 use App\Models\Concerns\HasPublishedFlag;
 use App\Models\Concerns\HasSlug;
@@ -35,6 +36,7 @@ final class GearItem extends Model implements HasMedia
     protected $fillable = [
         'key',
         'group',
+        'function',
         'name',
         'description',
         'context',
@@ -53,6 +55,7 @@ final class GearItem extends Model implements HasMedia
     {
         return [
             'group' => GearGroup::class,
+            'function' => GearFunction::class,
             // 'sources' deliberately uncast — see PageBlock: the 'array' cast
             // would store a JSON string instead of a native BSON array.
             'sort' => 'integer',

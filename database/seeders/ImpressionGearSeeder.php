@@ -20,7 +20,7 @@ class ImpressionGearSeeder extends Seeder
     /** Fixture rows grouped as written; add new groups here. */
     private static function rows(): array
     {
-        return ImpressionGearFixture::bodyArmor();
+        return [...ImpressionGearFixture::bodyArmor(), ...ImpressionGearFixture::beltPouches()];
     }
 
     /** @return list<string> keys this seeder owns, for the migration's down() */
@@ -49,6 +49,7 @@ class ImpressionGearSeeder extends Seeder
                 $item = GearItem::query()->create([
                     'key' => $row['key'],
                     'group' => $row['group'],
+                    'function' => $row['function'] ?? null,
                     'name' => $row['name'],
                     'description' => $row['description'],
                     'context' => $row['context'],
@@ -64,7 +65,7 @@ class ImpressionGearSeeder extends Seeder
 
     private function blocks(): void
     {
-        $sort = 54;
+        $sort = 44; // the gear sections render between weapons (40) and headgear (50)
 
         foreach (ImpressionGearFixture::blocks() as $group => $block) {
             if (PageBlock::forKey("impression.{$group}") === null) {
