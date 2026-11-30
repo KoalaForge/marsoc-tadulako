@@ -57,9 +57,9 @@ final class LoadoutDemoSeeder extends Seeder
             ],
             'SPIRITUS-02' => [
                 // A thinner kit with no photos, so the "documentation pending" state is visible.
-                $this->gear('helmet', 'Helm', 'Helmet', 'head', 'Dokumentasi menyusul.', 'Documentation pending.', 0, null, false),
-                $this->gear('uniform', 'BDU / seragam lapangan', 'BDU / field uniform', 'torso', 'Dokumentasi menyusul.', 'Documentation pending.', 1, null, false),
-                $this->unit('team-radio', 'Radio tim', 'Team radio', 'Dokumentasi menyusul.', 'Documentation pending.', 0, false),
+                $this->gear('helmet', 'Helm', 'Helmet', 'head', 'Helm anggota.', 'Member helmet.', 0, null, false),
+                $this->gear('uniform', 'BDU / seragam lapangan', 'BDU / field uniform', 'torso', 'Seragam anggota.', 'Member uniform.', 1, null, false),
+                $this->unit('team-radio', 'Radio tim', 'Team radio', 'Radio bersama elemen.', 'Radio shared by the element.', 0, false),
             ],
         ];
     }
