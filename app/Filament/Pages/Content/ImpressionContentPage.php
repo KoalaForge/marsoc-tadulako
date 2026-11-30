@@ -45,6 +45,10 @@ final class ImpressionContentPage extends AbstractContentPage
                 'heading' => 'Judul',
                 'subheading' => ['Sub-judul', 'area'],
             ]),
+            Blocks::section('Body Armor (pengantar)', 'body-armor', [
+                'heading' => 'Judul',
+                'subheading' => ['Sub-judul', 'area'],
+            ], description: 'Isi item-nya di menu Referensi Impresi → Gear.'),
             Blocks::section('Headgear & NVG', 'headgear', [
                 'heading' => 'Judul',
             ], [

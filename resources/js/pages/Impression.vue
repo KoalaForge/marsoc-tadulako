@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SiteLayout from '../layouts/SiteLayout.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -13,6 +13,8 @@ const props = defineProps({
   blocks: { type: Object, default: () => ({}) },
   eras: { type: Array, default: () => [] },
   weaponCategories: { type: Array, default: () => [] },
+  gear: { type: Object, default: () => ({}) },
+  gearReferences: { type: Array, default: () => [] },
 })
 
 const { t, locale } = useI18n()
@@ -21,6 +23,23 @@ const L = (field) => localized(field, locale.value)
 const items = (key) => props.blocks[key]?.items ?? []
 
 const preview = ref(null) // { images, name } | null
+
+const gearItems = (group) => props.gear[group] ?? []
+const gearGroups = computed(() => Object.keys(props.gear).filter((g) => gearItems(g).length))
+const expanded = ref(new Set())
+const toggle = (key) => {
+  const next = new Set(expanded.value)
+  next.has(key) ? next.delete(key) : next.add(key)
+  expanded.value = next
+}
+
+const refKinds = ['official', 'maker', 'secondary', 'community', 'photo']
+const refGroups = computed(() =>
+  refKinds
+    .map((kind) => ({ kind, list: props.gearReferences.filter((r) => r.kind === kind) }))
+    .filter((g) => g.list.length),
+)
+const sectionNo = (offset) => String(4 + gearGroups.value.length + offset).padStart(2, '0')
 
 function openPreview(item) {
   if (!item.images?.length) return
@@ -101,9 +120,47 @@ function closePreview() {
       </div>
     </section>
 
+    <section v-for="(group, gi) in gearGroups" :key="group" class="manual-section">
+      <div class="manual-section__head">
+        <span class="manual-section__n mono-data">{{ String(4 + gi).padStart(2, '0') }}</span>
+        <h2 class="manual-section__title">{{ L(blocks[group]?.heading) }}</h2>
+      </div>
+      <p v-if="L(blocks[group]?.subheading)" class="section-lede">{{ L(blocks[group]?.subheading) }}</p>
+      <EmptyState v-if="!gearItems(group).length" compact :message="t('empty.list')" />
+      <div v-else class="gear-grid">
+        <article v-for="item in gearItems(group)" :key="item.key" class="gear-card">
+          <button
+            type="button"
+            class="gear-card__photo"
+            :class="{ 'gear-card__photo--empty': !item.images.length }"
+            @click="openPreview(item)"
+          >
+            <img v-if="item.images.length" :src="item.images[0]" :alt="item.name" />
+            <span v-else class="mono-data">{{ t('impression.noReferenceImage') }}</span>
+            <span v-if="item.images.length > 1" class="photo-count mono-data">+{{ item.images.length - 1 }}</span>
+          </button>
+          <h3>{{ item.name }}</h3>
+          <span class="gear-card__level mono-data" :class="`gear-card__level--${item.evidenceLevel}`">
+            {{ t(`impression.level.${item.evidenceLevel}`) }}
+          </span>
+          <dl class="gear-card__facts">
+            <div v-if="item.maker"><dt>{{ t('impression.gearMaker') }}</dt><dd>{{ item.maker }}</dd></div>
+            <div v-if="L(item.period)"><dt>{{ t('impression.gearPeriod') }}</dt><dd>{{ L(item.period) }}</dd></div>
+          </dl>
+          <div class="gear-card__body" :class="{ 'gear-card__body--open': expanded.has(item.key) }">
+            <p class="gear-card__desc">{{ L(item.description) }}</p>
+            <p v-if="L(item.evidence)" class="gear-card__note"><strong>{{ t('impression.gearEvidence') }}.</strong> {{ L(item.evidence) }}</p>
+          </div>
+          <button type="button" class="gear-card__more mono-data" :aria-expanded="expanded.has(item.key)" @click="toggle(item.key)">
+            {{ expanded.has(item.key) ? t('impression.readLess') : t('impression.readMore') }}
+          </button>
+        </article>
+      </div>
+    </section>
+
     <section class="manual-section">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">04</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(0) }}</span>
         <h2 class="manual-section__title">{{ L(blocks.headgear?.heading) }}</h2>
       </div>
       <EmptyState v-if="!items('headgear').length" compact :message="t('empty.list')" />
@@ -117,7 +174,7 @@ function closePreview() {
 
     <section class="manual-section">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">05</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(1) }}</span>
         <h2 class="manual-section__title">{{ L(blocks['eye-protection']?.heading) }}</h2>
       </div>
       <EmptyState v-if="!items('eye-protection').length" compact :message="t('empty.list')" />
@@ -131,14 +188,23 @@ function closePreview() {
 
     <section class="manual-section manual-section--library">
       <div class="manual-section__head">
-        <span class="manual-section__n mono-data">06</span>
+        <span class="manual-section__n mono-data">{{ sectionNo(2) }}</span>
         <h2 class="manual-section__title">{{ L(blocks.library?.heading) }}</h2>
       </div>
       <p class="section-lede">{{ L(blocks.library?.subheading) }}</p>
-      <EmptyState v-if="!items('library').length" compact :message="t('empty.list')" />
+      <EmptyState v-if="!items('library').length && !gearReferences.length" compact :message="t('empty.list')" />
       <ul v-else class="source-list">
         <li v-for="s in items('library')" :key="s.key">{{ s.label }}</li>
       </ul>
+      <div v-for="g in refGroups" :key="g.kind" class="source-group">
+        <h3 class="source-group__title mono-data">{{ t(`impression.refKind.${g.kind}`) }}</h3>
+        <ul class="source-list">
+          <li v-for="r in g.list" :key="r.label">
+            <a v-if="r.url" :href="r.url" target="_blank" rel="noopener noreferrer">{{ r.label }}</a>
+            <template v-else>{{ r.label }}</template>
+          </li>
+        </ul>
+      </div>
       <p class="source-note">{{ L(blocks.library?.footnote) }}</p>
     </section>
 
@@ -241,6 +307,162 @@ function closePreview() {
   margin: 0;
   font-size: 0.85rem;
   color: var(--ink-on-dark-muted);
+}
+
+.gear-grid {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.gear-card {
+  padding: var(--space-4);
+  background: var(--ground-900);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-md);
+}
+
+.gear-card__photo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-3);
+  background: var(--ground-950);
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.gear-card__photo--empty {
+  cursor: default;
+}
+
+.gear-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(0.1) contrast(1.05);
+}
+
+.gear-card__photo span.mono-data {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  margin-bottom: var(--space-1);
+}
+
+.gear-card__level {
+  display: inline-block;
+  margin: 0 0 var(--space-2);
+  padding: 2px 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--ground-line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__level--documented {
+  color: var(--ink-gold-tint);
+  border-color: var(--ink-gold-tint);
+}
+
+.gear-card__facts {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+}
+
+.gear-card__facts div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.gear-card__facts dt {
+  flex: 0 0 4.5rem;
+  color: var(--ink-gold-tint);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  padding-top: 2px;
+}
+
+.gear-card__facts dd {
+  margin: 0;
+  color: var(--ink-on-dark-muted);
+}
+
+.gear-card__body {
+  max-height: 4.9em;
+  overflow: hidden;
+  margin-bottom: var(--space-2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  transition: max-height 0.45s var(--ease-out-quint);
+}
+
+.gear-card__body--open {
+  max-height: 40rem;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-card__body {
+    transition: none;
+  }
+}
+
+.gear-card__more {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-gold-tint);
+}
+
+.gear-card__note {
+  margin: 0 0 var(--space-2);
+  font-size: 0.78rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.source-group {
+  margin-top: var(--space-3);
+}
+
+.source-group__title {
+  margin: 0 0 var(--space-1);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-gold-tint);
+}
+
+.gear-card__desc {
+  margin: 0 0 var(--space-3);
+  font-size: 0.85rem;
+  color: var(--ink-on-dark-muted);
+}
+
+.source-list a {
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .weapon-categories {
@@ -404,6 +626,7 @@ function closePreview() {
 @media (max-width: 860px) {
   .era-grid,
   .weapon-grid,
+  .gear-grid,
   .headgear-list {
     grid-template-columns: 1fr;
   }

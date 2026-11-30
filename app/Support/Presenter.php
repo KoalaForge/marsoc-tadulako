@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\GearEvidence;
+use App\Enums\GearGroup;
 use App\Enums\MediaCategory;
 use App\Enums\PersonnelStatus;
 use App\Enums\WeaponCategory;
 use App\Models\Activity;
 use App\Models\Era;
+use App\Models\GearItem;
 use App\Models\MediaItem;
 use App\Models\Personnel;
 use App\Models\Publication;
@@ -187,6 +190,107 @@ final class Presenter
         }
 
         return $result;
+    }
+
+    /**
+     * Published gear per Impression group. Cards carry only the name, short
+     * texts and photo URLs; sources and photo credits go to gearReferences().
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function gear(): array
+    {
+        $result = [];
+
+        foreach (GearGroup::cases() as $group) {
+            $result[$group->value] = [];
+        }
+
+        foreach (self::visibleGear() as $item) {
+            $group = $item->group instanceof GearGroup ? $item->group->value : (string) $item->group;
+
+            if (! array_key_exists($group, $result)) {
+                continue;
+            }
+
+            $result[$group][] = [
+                'key' => $item->key,
+                'name' => $item->name,
+                'maker' => $item->maker,
+                'period' => $item->getTranslations('period'),
+                'description' => $item->getTranslations('description'),
+                'evidenceLevel' => $item->evidence_level instanceof GearEvidence ? $item->evidence_level->value : GearEvidence::Reported->value,
+                'evidence' => $item->getTranslations('evidence'),
+                'unverified' => $item->getTranslations('unverified'),
+                'images' => $item->getMedia('photos')
+                    ->map(fn ($media): string => self::relativeUrl($media->hasGeneratedConversion('slider') ? $media->getUrl('slider') : $media->getUrl()))
+                    ->values()
+                    ->all(),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Every written source and photo credit of the visible gear (each once per
+     * URL and kind), for the Reference Library at the bottom of the page.
+     *
+     * @return list<array{kind: string, label: string, url: string|null}>
+     */
+    public static function gearReferences(): array
+    {
+        $refs = [];
+
+        foreach (self::visibleGear() as $item) {
+            foreach (self::plainList($item->sources) as $source) {
+                $url = (string) ($source['url'] ?? '');
+
+                $kind = in_array($source['kind'] ?? null, ['official', 'maker', 'secondary', 'community'], true) ? $source['kind'] : 'secondary';
+
+                if ($url !== '' && ! isset($refs["{$kind}:{$url}"])) {
+                    $refs["{$kind}:{$url}"] = ['kind' => $kind, 'label' => (string) ($source['label'] ?? $url), 'url' => $url];
+                }
+            }
+
+            foreach ($item->getMedia('photos') as $media) {
+                $credit = $media->getCustomProperty('credit', []);
+
+                if (! is_array($credit) || ($credit['creator'] ?? '') === '') {
+                    continue;
+                }
+
+                $url = (string) ($credit['source_url'] ?? '');
+                $who = implode(', ', array_filter([$credit['creator'] ?? '', $credit['unit'] ?? '', $credit['date'] ?? '']));
+                $label = "Photo, {$item->name}: {$who} ({$credit['license']})";
+
+                // A photo's credit is kept even when its page is also a listed source.
+                // A credit without a URL (an unverified reference photo) is listed as plain text, once per label.
+                $key = $url !== '' ? "photo:{$url}" : "photo-text:{$label}";
+
+                if (! isset($refs[$key])) {
+                    $refs[$key] = ['kind' => 'photo', 'label' => $label, 'url' => $url !== '' ? $url : null];
+                }
+            }
+        }
+
+        return array_values($refs);
+    }
+
+    /**
+     * Published gear in display order. Policy: gear without a written source
+     * is never shown, however it got published.
+     *
+     * @return Collection<int, GearItem>
+     */
+    private static function visibleGear(): Collection
+    {
+        $items = GearItem::query()->where('is_published', true)->orderBy('sort')->get()
+            ->filter(fn (GearItem $i): bool => self::plainList($i->sources) !== [])
+            ->values();
+        $items->loadMissing('media');
+
+        return $items;
     }
 
     private static function mediaUrl(HasMedia $model, string $collection, string $conversion): ?string

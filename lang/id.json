@@ -160,7 +160,23 @@
     "eraGearLabel": "Gear",
     "eraHelmetLabel": "Helmet",
     "eraNoImage": "Foto Referensi Menyusul",
-    "noReferenceImage": "Foto Referensi Menyusul"
+    "noReferenceImage": "Foto Referensi Menyusul",
+    "readMore": "Selengkapnya",
+    "readLess": "Tutup",
+    "gearMaker": "Pembuat",
+    "gearPeriod": "Periode",
+    "gearEvidence": "Bukti",
+    "level": {
+      "documented": "Terdokumentasi",
+      "reported": "Dilaporkan"
+    },
+    "refKind": {
+      "official": "Sumber resmi",
+      "maker": "Dokumentasi pembuat",
+      "secondary": "Referensi sekunder",
+      "community": "Riset komunitas",
+      "photo": "Kredit foto"
+    }
   },
   "join": {
     "pageTitle": "Report for Duty",

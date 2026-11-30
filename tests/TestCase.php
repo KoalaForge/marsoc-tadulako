@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -13,6 +14,9 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Media ids restart per test database; never let tests read or delete the dev disk.
+        Storage::fake('public');
 
         if (! self::$migrated) {
             $this->artisan('migrate', ['--force' => true])->run();

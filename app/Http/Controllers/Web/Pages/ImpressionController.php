@@ -19,6 +19,8 @@ final class ImpressionController extends Controller
             'blocks' => PageContent::blocks('impression'),
             'eras' => CachedProps::remember('impression.eras', fn (): array => Presenter::eras()),
             'weaponCategories' => CachedProps::remember('impression.weapons', fn (): array => Presenter::weaponCategories()),
+            'gear' => CachedProps::remember('impression.gear', fn (): array => Presenter::gear()),
+            'gearReferences' => CachedProps::remember('impression.gear-references', fn (): array => Presenter::gearReferences()),
         ]);
     }
 }
