@@ -26,8 +26,8 @@ final class ImpressionGearFixture
             'body-armor' => [
                 'heading' => ['id' => 'Body Armor & Plate Carrier', 'en' => 'Body Armor & Plate Carrier'],
                 'subheading' => [
-                    'id' => 'Vest dan plate carrier referensi untuk impresi Marine Raider / MARSOC. Foto adalah real-steel — anggota M.R.T hanya memakai replika airsoft. Sumber dan kredit foto ada di Reference Library di bawah.',
-                    'en' => 'Reference vests and plate carriers for a Marine Raider / MARSOC impression. Photos are real-steel; M.R.T members field airsoft replicas only. Sources and photo credits are in the Reference Library below.',
+                    'id' => 'Vest dan plate carrier referensi untuk impresi Marine Raider / MARSOC. Foto pertama adalah foto produk referensi, foto berikutnya foto operator asli — anggota M.R.T hanya memakai replika airsoft. Sumber dan kredit foto ada di Reference Library di bawah.',
+                    'en' => 'Reference vests and plate carriers for a Marine Raider / MARSOC impression. The first photo is a product reference photo, later ones show real operators; M.R.T members field airsoft replicas only. Sources and photo credits are in the Reference Library below.',
                 ],
             ],
         ];
@@ -51,6 +51,7 @@ final class ImpressionGearFixture
                     ['label' => 'KommandoPost, Crye AVS Plate Carrier (2013) (secondary, blog)', 'url' => 'https://kommandopost.com/2022/12/27/crye-avs-plate-carrier-2013'],
                 ],
                 'photos' => [
+                    self::reference('ref-avs-product.jpg'),
                     [
                         'file' => 'avs-3d-mrb-eglin-2018.jpg',
                         'credit' => [
@@ -66,31 +67,18 @@ final class ImpressionGearFixture
             [
                 'key' => 'jpc',
                 'group' => 'body-armor',
-                'name' => 'JPC',
+                'name' => 'JPC / JPC 2.0',
                 'context' => ['id' => 'Tercantum di daftar peralatan MMAC (2022)', 'en' => 'Listed on the MMAC equipment list (2022)'],
                 'description' => [
-                    'id' => 'Crye Jumpable Plate Carrier: plate carrier ringan dan minimal dengan cummerbund skeletal serta triple mag pouch dan admin pouch terintegrasi di bagian depan. Bobotnya sekitar 1,2 hingga 1,5 lb tergantung ukuran. Marine Raider Training Center meminta siswa MMAC membawanya ke kursus.',
-                    'en' => 'Crye Jumpable Plate Carrier: a lightweight, minimal plate carrier with a skeletal cummerbund and an integrated triple mag pouch and admin pouch on the front. It weighs about 1.2 to 1.5 lb depending on size. The Marine Raider Training Center asks MMAC students to bring it to the course.',
+                    'id' => 'Crye Jumpable Plate Carrier: plate carrier ringan dan minimal dengan cummerbund skeletal. JPC punya triple mag pouch dan admin pouch terintegrasi di depan (sekitar 1,2 hingga 1,5 lb); JPC 2.0 menambah front flap MOLLE atau mag pouch yang bisa dilepas, resleting samping untuk panel zip-on, pelepasan darurat dua langkah, dan drag handle 400 lb. Marine Raider Training Center meminta siswa MMAC membawa Crye JPC; daftar itu tidak menyebut generasinya.',
+                    'en' => 'Crye Jumpable Plate Carrier: a lightweight, minimal plate carrier with a skeletal cummerbund. The JPC has an integrated triple mag pouch and admin pouch on the front (about 1.2 to 1.5 lb); the JPC 2.0 adds a detachable MOLLE or mag-pouch front flap, side zippers for zip-on panels, a two-step emergency doff and a 400 lb drag handle. The Marine Raider Training Center asks MMAC students to bring the Crye JPC; the list does not name the generation.',
                 ],
                 'sources' => [
                     ['label' => self::MMAC_LABEL.' (official; read via a web.archive.org copy)', 'url' => self::MMAC],
                     ['label' => 'Crye Precision, Jumpable Plate Carrier (official product page)', 'url' => 'https://www.cryeprecision.com/Jumpable-Plate-Carrier'],
-                ],
-                'photos' => [],
-            ],
-            [
-                'key' => 'jpc-2-0',
-                'group' => 'body-armor',
-                'name' => 'JPC 2.0',
-                'context' => ['id' => 'Penerus JPC; belum ada sumber pemakaian Raider', 'en' => 'JPC successor; no source for Raider use yet'],
-                'description' => [
-                    'id' => 'Pembaruan JPC dengan front flap MOLLE atau mag pouch yang bisa dilepas lewat panel Velcro, resleting samping untuk panel zip-on, pelepasan darurat dua langkah, dan drag handle berkapasitas 400 lb. Cummerbund skeletal tetap dipakai.',
-                    'en' => 'An update of the JPC with a detachable MOLLE or mag-pouch front flap on a Velcro panel, side zippers for zip-on panels, a two-step emergency doff and a drag handle rated to 400 lb. It keeps the skeletal cummerbund.',
-                ],
-                'sources' => [
                     ['label' => 'Crye Precision, JPC 2.0 (official product page)', 'url' => 'https://www.cryeprecision.com/JPC-2-0'],
                 ],
-                'photos' => [],
+                'photos' => [self::reference('ref-jpc-product.jpg')],
             ],
             [
                 'key' => 'fsbe',
@@ -106,7 +94,7 @@ final class ImpressionGearFixture
                     ['label' => 'CIE Hub, FSBE (secondary, collector site)', 'url' => 'https://ciehub.info/equipment/loadbearing/FSBE.html'],
                     ['label' => 'Wikipedia, Combat Integrated Releasable Armor System', 'url' => 'https://en.wikipedia.org/wiki/Combat_Integrated_Releasable_Armor_System'],
                 ],
-                'photos' => [],
+                'photos' => [self::reference('ref-fsbe-product.jpg')],
             ],
             [
                 'key' => 'ciras-mar',
@@ -120,7 +108,7 @@ final class ImpressionGearFixture
                 'sources' => [
                     ['label' => 'Wikipedia, Combat Integrated Releasable Armor System', 'url' => 'https://en.wikipedia.org/wiki/Combat_Integrated_Releasable_Armor_System'],
                 ],
-                'photos' => [],
+                'photos' => [self::reference('ref-ciras-mar-product.jpg')],
             ],
             [
                 'key' => 'mbav',
@@ -136,6 +124,7 @@ final class ImpressionGearFixture
                     ['label' => 'Wikipedia, Modular Body Armor Vest', 'url' => 'https://en.wikipedia.org/wiki/Modular_Body_Armor_Vest'],
                 ],
                 'photos' => [
+                    self::reference('ref-mbav-eagle-product.jpg'), self::reference('ref-mbav-lv-product.jpg'),
                     [
                         'file' => 'mbav-1st-msob-helmand-2012-shura.jpg',
                         'credit' => [
@@ -170,7 +159,7 @@ final class ImpressionGearFixture
                 'sources' => [
                     ['label' => 'Spartan AT, Review: Crye Precision CAGE Plate Carrier, 2 Oct 2013 (secondary, review)', 'url' => 'https://spartanat.com/en/review-crye-precision-cage-plate-carrier'],
                 ],
-                'photos' => [],
+                'photos' => [self::reference('ref-cpc-product.jpg')],
             ],
             [
                 'key' => 'lbav',
@@ -186,7 +175,28 @@ final class ImpressionGearFixture
                     ['label' => 'SoldierSystems, Beez Combat Systems LBAV, 27 May 2010', 'url' => 'https://soldiersystems.net/2010/05/27/beez-combat-systems-lbav/'],
                     ['label' => 'Webbing Babel, BAE Systems Low Visibility Body Armor Vest, 17 Apr 2015 (secondary, blog)', 'url' => 'https://webbingbabel.blogspot.com/2015/04/bae-systems-low-visibility-body-armor.html'],
                 ],
-                'photos' => [],
+                'photos' => [self::reference('ref-lbav-product.jpg')],
+            ],
+        ];
+    }
+
+    /**
+     * A product reference photo shown first on a card. Its provenance is not
+     * recorded, so the credit says so and the page lists it as unverified until
+     * an admin replaces it with a properly credited photo.
+     *
+     * @return array{file: string, credit: array<string, string>}
+     */
+    private static function reference(string $file): array
+    {
+        return [
+            'file' => $file,
+            'credit' => [
+                'creator' => 'Foto produk referensi',
+                'unit' => 'Disediakan pengelola M.R.T',
+                'date' => '',
+                'source_url' => '',
+                'license' => 'Sumber dan lisensi belum diverifikasi',
             ],
         ];
     }

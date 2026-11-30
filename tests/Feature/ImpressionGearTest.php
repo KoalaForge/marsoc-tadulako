@@ -27,15 +27,15 @@ beforeEach(function (): void {
     (new PageBlockSeeder)->run();
 });
 
-it('lists exactly the eight requested vests, in order, in both locales', function (): void {
+it('lists exactly the requested vests, JPC and JPC 2.0 as one, in order, in both locales', function (): void {
     (new ImpressionGearSeeder)->run();
 
     $props = impressionProps();
     $vests = collect($props['gear']['body-armor']);
 
     expect($props['blocks']['body-armor']['heading'])->not->toBeEmpty()
-        ->and($vests->pluck('key')->all())->toBe(['avs', 'jpc', 'jpc-2-0', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
-        ->and($vests->pluck('name')->all())->toBe(['AVS', 'JPC', 'JPC 2.0', 'FSBE', 'CIRAS MAR', 'MBAV', 'CPC', 'LBAV']);
+        ->and($vests->pluck('key')->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
+        ->and($vests->pluck('name')->all())->toBe(['AVS', 'JPC / JPC 2.0', 'FSBE', 'CIRAS MAR', 'MBAV', 'CPC', 'LBAV']);
 
     foreach ($vests as $vest) {
         expect($vest['description']['id'])->not->toBeEmpty("{$vest['key']} id")
@@ -43,20 +43,36 @@ it('lists exactly the eight requested vests, in order, in both locales', functio
     }
 });
 
-it('puts photos only on vests where the vest is clearly shown', function (): void {
+it('gives every vest a reference photo first, then the real operator photos', function (): void {
     config(['mrt.seed_media' => true]);
     (new ImpressionGearSeeder)->run();
 
     $vests = collect(impressionProps()['gear']['body-armor'])->keyBy('key');
 
-    expect($vests['avs']['images'])->toHaveCount(1)
-        ->and($vests['mbav']['images'])->toHaveCount(2)
-        ->and($vests['jpc']['images'])->toBe([])
-        ->and($vests['lbav']['images'])->toBe([]);
-
-    foreach ([...$vests['avs']['images'], ...$vests['mbav']['images']] as $url) {
-        expect($url)->not->toBeEmpty();
+    foreach ($vests as $key => $vest) {
+        expect($vest['images'])->not->toBeEmpty("{$key} has no photo");
     }
+
+    expect($vests['avs']['images'])->toHaveCount(2)
+        ->and($vests['mbav']['images'])->toHaveCount(4)
+        ->and($vests['jpc']['images'])->toHaveCount(1)
+        ->and($vests['lbav']['images'])->toHaveCount(1);
+});
+
+it('lets an admin add an operator photo behind the reference photo', function (): void {
+    config(['mrt.seed_media' => true]);
+    (new ImpressionGearSeeder)->run();
+    $item = GearItem::query()->where('key', 'jpc')->first();
+    $before = $item->getMedia('photos')->count();
+
+    $item->addMedia(database_path('seeders/images/gear/avs-3d-mrb-eglin-2018.jpg'))
+        ->preservingOriginal()
+        ->withCustomProperties(['credit' => ['creator' => 'Test Creator', 'unit' => 'Test Unit', 'date' => '2024-01-01', 'source_url' => 'https://example.mil/p', 'license' => 'Public domain']])
+        ->toMediaCollection('photos');
+
+    $vest = collect(impressionProps()['gear']['body-armor'])->firstWhere('key', 'jpc');
+
+    expect($vest['images'])->toHaveCount($before + 1);
 });
 
 it('keeps sources and photo credits off the cards', function (): void {
@@ -79,7 +95,6 @@ it('lists every source and photo credit once, in the reference library data', fu
     $sources = $refs->reject(fn (array $r): bool => str_starts_with($r['label'], 'Photo'))->values();
 
     expect($sources->pluck('url')->unique()->count())->toBe($sources->count())
-        ->and($credits->pluck('url')->unique()->count())->toBe($credits->count())
         ->and($sources->pluck('url')->all())->toContain(
             'https://www.dvidshub.net/image/4480620/marine-raiders-integrate-with-afsoc',
             'https://www.marsoc.marines.mil/Portals/31/Documents/MMAC%20Individual%20Equipment%20List.pdf',
@@ -87,12 +102,17 @@ it('lists every source and photo credit once, in the reference library data', fu
             'https://www.cryeprecision.com/JPC-2-0',
         );
 
-    foreach ($refs as $ref) {
+    foreach ($sources as $ref) {
         expect($ref['label'])->not->toBeEmpty()->and($ref['url'])->toStartWith('https://');
     }
 
-    expect($credits)->toHaveCount(3)
-        ->and($credits->pluck('label')->implode(' '))->toContain('Joseph Pick', 'Kyle McNally', 'Public domain');
+    $operator = $credits->whereNotNull('url');
+    $reference = $credits->whereNull('url');
+
+    expect($operator)->toHaveCount(3)
+        ->and($operator->pluck('label')->implode(' '))->toContain('Joseph Pick', 'Kyle McNally', 'Public domain')
+        ->and($reference)->toHaveCount(7)
+        ->and($reference->pluck('label')->implode(' '))->toContain('belum diverifikasi');
 });
 
 it('only publishes gear that has a written source', function (): void {
@@ -178,9 +198,9 @@ it('removes every seeded row and heading on down()', function (): void {
 it('says in both locales when no source shows Raider use', function (): void {
     (new ImpressionGearSeeder)->run();
 
-    $noSource = GearItem::query()->whereIn('key', ['jpc-2-0', 'ciras-mar', 'cpc'])->get();
+    $noSource = GearItem::query()->whereIn('key', ['ciras-mar', 'cpc'])->get();
 
-    expect($noSource)->toHaveCount(3);
+    expect($noSource)->toHaveCount(2);
 
     foreach ($noSource as $item) {
         expect(strtolower($item->getTranslation('context', 'en')))->toContain('no source for raider')
@@ -202,13 +222,13 @@ it('backs the JPC with the official MARSOC equipment list', function (): void {
     expect($missing)->toBe([]);
 });
 
-it('ships only the eight vests: no plates, accessories, belts or pouches', function (): void {
+it('ships only the requested vests: no plates, accessories, belts or pouches', function (): void {
     $keys = collect(ImpressionGearFixture::bodyArmor())->pluck('key');
 
     $groups = collect(ImpressionGearFixture::bodyArmor())->pluck('group')->unique()->all();
 
     expect($keys->all())->not->toContain('plate', 'soft-armor', 'cummerbund', 'molle')
-        ->and($keys->all())->toBe(['avs', 'jpc', 'jpc-2-0', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
+        ->and($keys->all())->toBe(['avs', 'jpc', 'fsbe', 'ciras-mar', 'mbav', 'cpc', 'lbav'])
         ->and($groups)->toBe(['body-armor']);
 });
 
@@ -216,7 +236,7 @@ it('ships every fixture photo as a real JPEG of at most 300 KB and 1600 px', fun
     $rows = ImpressionGearFixture::bodyArmor();
     $files = collect($rows)->pluck('photos')->flatten(1)->pluck('file');
 
-    expect($files->count())->toBe(3);
+    expect($files->count())->toBe(11);
 
     foreach ($files as $file) {
         $path = database_path("seeders/images/gear/{$file}");
