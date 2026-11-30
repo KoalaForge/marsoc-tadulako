@@ -121,7 +121,7 @@ function onTouchEnd(e) {
       </header>
 
       <div class="viewer__stage" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
-        <button type="button" class="viewer__nav viewer__nav--prev" :disabled="!hasPrev" @click="go(-1)">
+        <button type="button" class="viewer__nav viewer__nav--prev" :aria-disabled="!hasPrev" @click="go(-1)">
           <span class="visually-hidden">{{ t('loadout.viewer.prev') }}</span>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
@@ -133,7 +133,7 @@ function onTouchEnd(e) {
           <div v-else class="viewer__pending mono-data">{{ t('loadout.placeholder') }}</div>
         </figure>
 
-        <button type="button" class="viewer__nav viewer__nav--next" :disabled="!hasNext" @click="go(1)">
+        <button type="button" class="viewer__nav viewer__nav--next" :aria-disabled="!hasNext" @click="go(1)">
           <span class="visually-hidden">{{ t('loadout.viewer.next') }}</span>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
             <path d="M9 5l7 7-7 7" />
@@ -243,7 +243,7 @@ function onTouchEnd(e) {
 
 .viewer__image {
   max-width: 100%;
-  max-height: 58dvh;
+  max-height: calc(58dvh - 2 * var(--space-2));
   object-fit: contain;
   animation: image-in 0.4s var(--ease-out-quint);
 }
@@ -269,12 +269,12 @@ function onTouchEnd(e) {
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.viewer__nav:hover:not(:disabled) {
+.viewer__nav:hover:not([aria-disabled='true']) {
   color: var(--gold);
   background: var(--ground-900);
 }
 
-.viewer__nav:disabled {
+.viewer__nav[aria-disabled='true'] {
   opacity: 0.25;
   cursor: default;
 }

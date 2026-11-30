@@ -35,6 +35,8 @@ const title = (item) => localized(item.title, locale.value)
 const designation = (item) =>
   item.weapon ? `${item.weapon.name} · ${t(`loadout.weaponCategories.${item.weapon.category}`)}` : ''
 
+const caption = (item) => localized(item.caption, locale.value) || ''
+
 const plateLabel = (item) => [title(item), designation(item)].filter(Boolean).join(', ')
 
 const zoneIndex = (i) => String(i + 1).padStart(2, '0')
@@ -67,23 +69,19 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
                 <span class="plate__title">{{ title(gear) }}</span>
                 <span v-if="designation(gear)" class="plate__meta mono-data">{{ designation(gear) }}</span>
                 <span v-else-if="gear.year" class="plate__meta mono-data">{{ gear.year }}</span>
+                <span v-if="caption(gear)" class="plate__caption">{{ caption(gear) }}</span>
               </span>
             </button>
 
             <ul v-if="gear.accessories.length" class="accessories" :aria-label="t('loadout.accessories')">
               <li v-for="acc in gear.accessories" :key="acc.key">
-                <button
-                  type="button"
-                  class="accessory"
-                  :class="{ 'accessory--empty': !acc.thumb }"
-                  :aria-label="`${t('loadout.accessories')}: ${title(acc)}`"
-                  :title="title(acc)"
-                  @click="open(acc.key)"
-                >
-                  <img v-if="acc.thumb" :src="acc.thumb" alt="" loading="lazy" decoding="async" />
+                <button type="button" class="accessory" :aria-label="`${t('loadout.accessories')}: ${title(acc)}`" @click="open(acc.key)">
+                  <span class="accessory__thumb" :class="{ 'accessory__thumb--empty': !acc.thumb }">
+                    <img v-if="acc.thumb" :src="acc.thumb" alt="" loading="lazy" decoding="async" />
+                  </span>
+                  <span class="accessory__name">{{ title(acc) }}</span>
                 </button>
               </li>
-              <li class="accessories__count mono-data" aria-hidden="true">+{{ gear.accessories.length }}</li>
             </ul>
           </li>
         </ul>
@@ -107,6 +105,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
             <span class="plate__body">
               <span class="plate__title">{{ title(item) }}</span>
               <span v-if="item.year" class="plate__meta mono-data">{{ item.year }}</span>
+              <span v-if="caption(item)" class="plate__caption">{{ caption(item) }}</span>
             </span>
           </button>
         </li>
@@ -208,7 +207,7 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
   gap: var(--space-3);
   align-items: start;
 }
@@ -228,13 +227,15 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
   border-color: var(--gold);
 }
 
+/* The weapon is the member's primary system: a larger photo and a gold edge set it apart. */
 .gear--wide {
-  grid-column: span 2;
+  border-color: var(--grid-line-strong);
 }
 
 .plate {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
   width: 100%;
   padding: 0;
   border: 0;
@@ -251,9 +252,15 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 .plate__media {
   position: relative;
   display: block;
+  flex: none;
+  width: 9rem;
   aspect-ratio: 4 / 3;
   background: var(--ground-800);
   overflow: hidden;
+}
+
+.gear--wide .plate__media {
+  width: 15rem;
 }
 
 .plate__media img {
@@ -272,10 +279,12 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 .plate__media--empty {
   display: grid;
   place-items: center;
-  border-bottom: 1px dashed var(--ground-line);
+  border-right: 1px dashed var(--ground-line);
 }
 
 .plate__pending {
+  padding: 0 var(--space-1);
+  text-align: center;
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -284,7 +293,10 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 
 .plate__body {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-direction: column;
+  justify-content: center;
   gap: 0.2rem;
   padding: var(--space-2) var(--space-3);
 }
@@ -299,6 +311,18 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 .plate__meta {
   font-size: 0.68rem;
   color: var(--ink-gold-tint);
+}
+
+.plate__caption {
+  margin-top: 0.15rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--ink-on-dark-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* ---- Accessories: a flush strip on the gear plate, not a card of its own ---- */
@@ -316,32 +340,43 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
 }
 
 .accessory {
-  display: block;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
   border: 1px solid var(--ground-line);
   border-radius: var(--radius-sm);
-  background: var(--ground-800);
-  overflow: hidden;
+  background: var(--ground-900);
+  color: var(--ink-on-dark-muted);
+  text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .accessory:hover {
   border-color: var(--gold);
+  color: var(--ink-on-dark);
 }
 
-.accessory img {
+.accessory__thumb {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--ground-800);
+  overflow: hidden;
+}
+
+.accessory__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.accessories__count {
-  margin-left: auto;
-  font-size: 0.68rem;
-  color: var(--ink-gold-tint);
+.accessory__name {
+  font-size: 0.78rem;
+  line-height: 1.25;
 }
 
 /* ---- Unit kit ---- */
@@ -414,13 +449,19 @@ const zoneIndex = (i) => String(i + 1).padStart(2, '0')
     grid-template-columns: auto 1fr;
   }
 
+  /* One gear per zone is the common case, so a single column of horizontal plates reads better than two half-empty columns. */
   .plates {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
 
   .gear--wide {
-    grid-column: 1 / -1;
+    grid-column: auto;
+  }
+
+  .plate__media,
+  .gear--wide .plate__media {
+    width: 7.5rem;
   }
 
   .plate__title {

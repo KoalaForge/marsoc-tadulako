@@ -80,10 +80,10 @@
   "loadout": {
     "title": "Loadout",
     "lede": "Referensi perlengkapan anggota, dibaca dari kepala sampai kaki.",
-    "summary": "{total} item · {gear} gear · {accessories} accessories · {unitKit} unit kit",
+    "summary": "{total} item · {gear} gear · {accessories} aksesori · {unitKit} unit kit",
     "unitKit": "Unit Kit",
     "unitKitNote": "Perlengkapan bersama yang dikeluarkan unit.",
-    "accessories": "Accessories",
+    "accessories": "Aksesori",
     "placeholder": "Dokumentasi menyusul",
     "zones": {
       "head": "Kepala",
@@ -100,7 +100,7 @@
       "prev": "Sebelumnya",
       "next": "Berikutnya",
       "counter": "{n} / {total}",
-      "accessoryOf": "Accessory untuk {gear}",
+      "accessoryOf": "Aksesori untuk {gear}",
       "unitKit": "Unit kit",
       "activity": "Kegiatan terkait",
       "label": "Detail perlengkapan"
