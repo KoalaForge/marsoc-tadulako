@@ -97,6 +97,11 @@ const tierOf = (key) => tierItems.value.find((x) => x.key === key)
 const tierTitle = (key) => L(tierOf(key)?.title)
 const tierBody = (key) => L(tierOf(key)?.body).replace('{months}', String(months.value))
 const explanation = (c) => L(c[stateOf(c.key)])
+const fmt = (n) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(n)
+const pointsOf = (c) =>
+  t('join.readiness.points', { plain: fmt(Number(c.weight) * config.value.plainFactor), match: fmt(Number(c.weight)) })
+// Every zone points at the same reference page today; show each distinct link once.
+const refLinks = computed(() => [...new Set(core.value.map((c) => c.link).filter(Boolean))])
 const stateLabel = (key) => t(`join.readiness.state.${stateOf(key)}`)
 
 // Once the visitor has touched anything, say which core slots still hold them back.
@@ -131,13 +136,14 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
             <button
               type="button"
               class="zone__btn"
-              :aria-label="t('join.readiness.zoneAria', { name: c.name, weight: c.weight, state: stateLabel(c.key) })"
+              :aria-label="t('join.readiness.zoneAria', { name: c.name, weight: c.weight, points: pointsOf(c), state: stateLabel(c.key) })"
               @click="cycle(c.key)"
             >
               <span class="zone__head">
                 <span class="zone__name">{{ c.name }}</span>
                 <span class="zone__weight mono-data">{{ t('join.readiness.weight', { weight: c.weight }) }}</span>
               </span>
+              <span class="zone__points mono-data">{{ pointsOf(c) }}</span>
               <span class="zone__state mono-data">
                 <span class="pips" aria-hidden="true">
                   <i v-for="n in 2" :key="n" class="pip" :class="{ 'pip--on': ORDER.indexOf(stateOf(c.key)) >= n }" />
@@ -146,9 +152,11 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
               </span>
               <span class="zone__explain">{{ explanation(c) }}</span>
             </button>
-            <a v-if="c.link" class="zone__ref mono-data" :href="withLocale(locale, c.link)">{{ t('join.readiness.reference') }} →</a>
           </li>
         </ul>
+        <a v-for="link in refLinks" :key="link" class="zone__ref mono-data" :href="withLocale(locale, link)">
+          {{ t('join.readiness.reference') }} →
+        </a>
       </div>
 
       <div class="readiness__panel">
@@ -315,6 +323,11 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
   font-size: 1.05rem;
 }
 
+.zone__points {
+  font-size: 0.72rem;
+  color: var(--ink-on-dark-muted);
+}
+
 .zone__weight,
 .zone__state {
   font-size: 0.75rem;
@@ -328,7 +341,7 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
 
 .zone__ref {
   display: inline-block;
-  margin-top: 0.35rem;
+  margin-top: var(--space-2);
   font-size: 0.72rem;
   color: var(--ink-gold-tint);
 }
@@ -336,6 +349,9 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
 .readiness__panel {
   display: flex;
   gap: var(--space-3);
+  /* Follows the scroll through the zones and stops where the grid ends, at the tier ladder. */
+  position: sticky;
+  top: 88px;
 }
 
 .meter {
