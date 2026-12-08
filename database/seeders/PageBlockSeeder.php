@@ -163,7 +163,7 @@ final class PageBlockSeeder extends Seeder
                 'page_key' => 'join', 'block_key' => 'join.eligibility', 'layout' => 'bullet_list', 'sort' => 30,
                 'heading' => self::t('Syarat Keanggotaan', 'Eligibility'),
                 'items' => [
-                    ['key' => 'e1', 'body' => self::t('Minimal berusia 17 tahun, cukup umur untuk memegang equipment sendiri dan mengikuti aturan safety venue secara mandiri.', 'At least 17 years old, old enough to hold your own equipment and follow venue safety rules independently.'), 'sort' => 10],
+                    ['key' => 'e1', 'body' => self::t('Minimal berusia 17 tahun.', 'Minimum age is 17 years old.'), 'sort' => 10],
                     ['key' => 'e2', 'body' => self::t('Bisa berkomitmen setidaknya di hari-hari latihan tertentu — ini komunitas, bukan layanan drop-in.', 'Able to commit to at least occasional training days — this is a community, not a drop-in service.'), 'sort' => 20],
                     ['key' => 'e3', 'body' => self::t('Bersedia mengikuti standar M.R.T dan aturan safety venue/marshal tanpa pengecualian.', "Willing to follow M.R.T's standards and venue/marshal safety rules without exception."), 'sort' => 30],
                 ],
