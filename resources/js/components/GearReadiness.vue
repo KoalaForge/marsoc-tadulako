@@ -1,5 +1,6 @@
 <script setup>
-import { computed, reactive } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import gsap from 'gsap'
 import { useI18n } from 'vue-i18n'
 import WaypointDiamond from './WaypointDiamond.vue'
 import { localized } from '../lib/localized'
@@ -43,9 +44,53 @@ const states = reactive({})
 const stateOf = (key) => states[key] ?? 'empty'
 const cycle = (key) => {
   states[key] = ORDER[(ORDER.indexOf(stateOf(key)) + 1) % ORDER.length]
+  announcement.value = t('join.readiness.announce', {
+    name: nameOf(key),
+    state: stateLabel(key),
+    score: result.value.displayScore,
+    tier: tierTitle(result.value.tier),
+  })
 }
 
 const result = computed(() => scoreReadiness(config.value, states))
+
+// Motion: the fill is a transform driven by GSAP; marks ignite when the score crosses them.
+// Reduced motion gets the same state instantly, with no tween.
+const fillEl = ref(null)
+const markEls = ref({})
+const announcement = ref('')
+let reduced = false
+let tween = null
+const shown = { v: 0 }
+const paint = () => {
+  if (fillEl.value) fillEl.value.style.transform = `scaleY(${shown.v / 100})`
+}
+
+watch(
+  () => result.value.displayScore,
+  (to, from) => {
+    tween?.kill()
+    if (reduced) {
+      shown.v = to
+      paint()
+    } else {
+      tween = gsap.to(shown, { v: to, duration: 0.7, ease: 'expo.out', onUpdate: paint })
+      for (const x of tierItems.value) {
+        const m = Number(x.min)
+        const el = markEls.value[x.key]
+        if (m > 0 && el && from < m && to >= m) {
+          gsap.fromTo(el, { scale: 1.9 }, { scale: 1, duration: 0.6, ease: 'expo.out', overwrite: true })
+        }
+      }
+    }
+  },
+)
+
+onMounted(() => {
+  reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  paint()
+})
+onBeforeUnmount(() => tween?.kill())
 
 const nameOf = (key) => components.value.find((c) => c.key === key)?.name ?? key
 const tierOf = (key) => tierItems.value.find((x) => x.key === key)
@@ -77,6 +122,7 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
     <p v-if="L(readiness.body)" class="readiness__lede">{{ L(readiness.body) }}</p>
     <p v-if="L(readiness.subheading)" class="readiness__hint mono-data">{{ L(readiness.subheading) }}</p>
 
+    <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
     <div class="readiness__layout">
       <div class="readiness__zones">
         <h3 class="readiness__sub">{{ t('join.readiness.coreTitle') }}</h3>
@@ -92,7 +138,12 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
                 <span class="zone__name">{{ c.name }}</span>
                 <span class="zone__weight mono-data">{{ t('join.readiness.weight', { weight: c.weight }) }}</span>
               </span>
-              <span class="zone__state mono-data">{{ stateLabel(c.key) }}</span>
+              <span class="zone__state mono-data">
+                <span class="pips" aria-hidden="true">
+                  <i v-for="n in 2" :key="n" class="pip" :class="{ 'pip--on': ORDER.indexOf(stateOf(c.key)) >= n }" />
+                </span>
+                {{ stateLabel(c.key) }}
+              </span>
               <span class="zone__explain">{{ explanation(c) }}</span>
             </button>
             <a v-if="c.link" class="zone__ref mono-data" :href="withLocale(locale, c.link)">{{ t('join.readiness.reference') }} →</a>
@@ -111,14 +162,17 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
             :aria-valuenow="result.displayScore"
             :aria-valuetext="`${result.displayScore}%, ${tierTitle(result.tier)}`"
           >
-            <span class="meter__fill" :style="{ height: `${result.displayScore}%` }" />
+            <span ref="fillEl" class="meter__fill" />
             <span
               v-for="x in ladder.filter((x) => Number(x.min) > 0)"
               :key="x.key"
               class="meter__mark"
               :class="{ 'meter__mark--hit': result.score >= Number(x.min) }"
               :style="{ bottom: `${x.min}%` }"
-            />
+            >
+              <span :ref="(el) => (markEls[x.key] = el)" class="meter__diamond" />
+              <span class="meter__mark-label mono-data">{{ x.min }}</span>
+            </span>
           </div>
           <p class="meter__score">
             <span class="meter__label mono-data">{{ t('join.readiness.scoreLabel') }}</span>
@@ -126,7 +180,7 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
           </p>
         </div>
 
-        <div class="tier" aria-live="polite">
+        <div class="tier">
           <p class="tier__label mono-data">{{ t('join.readiness.tierNow') }}</p>
           <p class="tier__title">{{ tierTitle(result.tier) }}</p>
           <p class="tier__body">{{ tierBody(result.tier) }}</p>
@@ -225,7 +279,16 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
   border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
   cursor: pointer;
-  min-height: 48px;
+  min-height: 56px;
+  transition: border-color 0.2s var(--ease-out-quint), background-color 0.2s var(--ease-out-quint);
+}
+
+.zone__btn:hover {
+  border-color: var(--ink-gold-tint);
+}
+
+.zone__btn:active {
+  background: var(--ground-line);
 }
 
 .zone__btn:focus-visible {
@@ -295,7 +358,10 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
   left: 0;
   right: 0;
   bottom: 0;
+  height: 100%;
   background: var(--gold);
+  transform: scaleY(0);
+  transform-origin: bottom;
 }
 
 .meter__mark {
@@ -304,10 +370,73 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
   right: -6px;
   height: 0;
   border-top: 1px solid var(--ground-line);
+  transition: border-color 0.3s var(--ease-out-quint);
 }
 
 .meter__mark--hit {
   border-top-color: var(--gold);
+}
+
+.meter__diamond {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--ground-900);
+  border: 1px solid var(--ink-gold-tint);
+  transform: rotate(45deg);
+  transition: background-color 0.3s var(--ease-out-quint), border-color 0.3s var(--ease-out-quint);
+}
+
+.meter__mark--hit .meter__diamond {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.meter__mark-label {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: -0.6em;
+  font-size: 0.68rem;
+  color: var(--ink-gold-tint);
+}
+
+.meter__track {
+  margin-inline: 1.5rem 2rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.pip {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink-gold-tint);
+  transform: rotate(45deg);
+  transition: background-color 0.2s var(--ease-out-quint);
+}
+
+.pip--on {
+  background: var(--gold);
+  border-color: var(--gold);
 }
 
 .meter__score {
@@ -391,6 +520,51 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
 @media (max-width: 720px) {
   .readiness__layout {
     grid-template-columns: 1fr;
+  }
+
+  /* Meter stays in view while the zones scroll underneath. */
+  .readiness__panel {
+    order: -1;
+    position: sticky;
+    top: 64px;
+    z-index: 2;
+    padding: var(--space-2);
+    background: var(--ground-900);
+    border-bottom: 1px solid var(--ground-line);
+  }
+
+  .meter__track {
+    height: 110px;
+  }
+
+  .meter__value {
+    font-size: 1.3rem;
+  }
+
+  .tier__title {
+    font-size: 1.15rem;
+  }
+
+  .tier__body {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tier__cta {
+    margin-top: var(--space-2);
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zone__btn,
+  .meter__mark,
+  .meter__diamond,
+  .pip {
+    transition: none;
   }
 }
 </style>

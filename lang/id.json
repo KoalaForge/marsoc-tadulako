@@ -197,7 +197,8 @@
       "bonusTitle": "Bonus bertahap",
       "bonusNote": "Item kecil ini bukan syarat masuk. Lengkapi pelan-pelan setelah gear inti. Totalnya sampai {total}% tambahan.",
       "reference": "Lihat referensi",
-      "meterAria": "Skor kesiapan gear"
+      "meterAria": "Skor kesiapan gear",
+      "announce": "{name}: {state}. Skor {score}%, {tier}."
     },
     "form": {
       "fullName": "Nama Lengkap *",

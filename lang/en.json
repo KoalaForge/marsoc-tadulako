@@ -197,7 +197,8 @@
       "bonusTitle": "Gradual bonus",
       "bonusNote": "These smaller items are not entry requirements. Complete them gradually after your core gear. Together they add up to {total}%.",
       "reference": "See reference",
-      "meterAria": "Gear readiness score"
+      "meterAria": "Gear readiness score",
+      "announce": "{name}: {state}. Score {score}%, {tier}."
     },
     "form": {
       "fullName": "Full Name *",
