@@ -50,7 +50,7 @@ final class JoinReadinessFixture
         $rows = [
             ['weapon', true, 25, 'Weapon Platform',
                 self::t('Belum punya replika, atau yang ada bukan platform yang dipakai MARSOC.', 'No replica yet, or what you have is not a platform MARSOC uses.'),
-                self::t('Platform senjatanya saja yang sudah tepat dan dipakai MARSOC: M4 Daniel Defense. Aksesori dan gear tambahan seperti optik holo belum ada.', 'Only the weapon platform itself is right and used by MARSOC: the M4 Daniel Defense. Accessories and extra gear such as a holo optic are not there yet.'),
+                self::t('Platform senjatanya saja yang sudah tepat dan sesuai yang dipakai MARSOC. Aksesori dan gear tambahan seperti optik holo belum ada.', 'Only the weapon platform itself is right and matches what MARSOC uses. Accessories and extra gear such as a holo optic are not there yet.'),
                 self::t('Platform ditambah aksesori dan gear tambahan yang sesuai referensi, dan tampilannya benar-benar mirip.', 'The platform plus accessories and extra gear that match the reference, and it looks truly alike.')],
             ['uniform', true, 20, 'Uniform / Combat Clothing',
                 self::t('Belum punya uniform, atau yang ada bukan model yang dipakai MARSOC.', 'No uniform yet, or it is not a model MARSOC uses.'),
