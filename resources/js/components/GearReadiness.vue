@@ -14,6 +14,7 @@ const props = defineProps({
   tiers: { type: Object, default: null },
 })
 
+const emit = defineEmits(['apply'])
 const { t, locale } = useI18n()
 const L = (field) => localized(field, locale.value) || ''
 
@@ -64,6 +65,8 @@ const blockedMatchText = computed(() =>
     ? t('join.readiness.blockedMatch', { tier: tierTitle(result.value.blocked.tier), slot: nameOf(result.value.blocked.keys[0]) })
     : '',
 )
+
+const touched = computed(() => result.value.score > 0)
 
 const ladder = computed(() => [...tierItems.value].sort((a, b) => Number(b.min) - Number(a.min)))
 const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0)
@@ -129,6 +132,15 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
           <p class="tier__body">{{ tierBody(result.tier) }}</p>
           <p v-if="missingText" class="tier__note">{{ missingText }}</p>
           <p v-if="blockedMatchText" class="tier__note">{{ blockedMatchText }}</p>
+
+          <template v-if="touched">
+            <a v-if="result.tier === 'not_eligible'" class="btn btn--ghost tier__cta" :href="withLocale(locale, '/impression')">
+              {{ t('join.form.tierReferences') }}
+            </a>
+            <button v-else type="button" class="btn btn--primary tier__cta" @click="emit('apply', result.tier)">
+              {{ t('join.form.tierApply') }}
+            </button>
+          </template>
         </div>
       </div>
     </div>
@@ -327,6 +339,10 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
 .tier__body {
   font-size: 0.88rem;
   color: var(--ink-on-dark-muted);
+}
+
+.tier__cta {
+  margin-top: var(--space-3);
 }
 
 .tier__note {

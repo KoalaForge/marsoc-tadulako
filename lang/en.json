@@ -211,6 +211,11 @@
       "equipmentPlaceholder": "Replica(s), uniform, protective gear you already own",
       "motivation": "Motivation for Joining *",
       "contact": "Contact Information (WhatsApp / email) *",
+      "estimatedTier": "My estimated gear tier (optional)",
+      "tierOptions": { "provisional": "Provisional", "accepted": "Accepted", "fully_qualified": "Fully Qualified", "unsure": "Not sure" },
+      "tierNone": "— Choose —",
+      "tierApply": "Continue to apply →",
+      "tierReferences": "Complete your gear first, see the references →",
       "submit": "Send Application via WhatsApp →",
       "note": "This opens WhatsApp with your details pre-filled — you send it yourself, nothing is stored on this site."
     },
@@ -223,6 +228,7 @@
       "airsoftExperience": "Airsoft Experience",
       "impressionExperience": "Military Impression Experience",
       "equipmentOwnership": "Equipment Ownership",
+      "estimatedTier": "Estimated Gear Tier",
       "motivation": "Motivation",
       "contact": "Contact"
     },

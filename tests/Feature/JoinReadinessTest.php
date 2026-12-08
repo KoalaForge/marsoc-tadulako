@@ -174,3 +174,15 @@ it('names the provisional trial length through the months placeholder in both lo
 
     expect($tier['body']['id'])->toContain('{months}')->and($tier['body']['en'])->toContain('{months}');
 });
+
+it('ships the estimated tier wording for the form and the WhatsApp message in both locales', function (): void {
+    foreach (['id', 'en'] as $locale) {
+        $join = joinProps($locale)['translations']['join'];
+
+        expect($join['form']['estimatedTier'])->not->toBe('')
+            ->and($join['form']['tierOptions'])->toHaveKeys(['provisional', 'accepted', 'fully_qualified', 'unsure'])
+            ->and($join['form']['tierApply'])->not->toBe('')
+            ->and($join['form']['tierReferences'])->not->toBe('')
+            ->and($join['waMessage']['estimatedTier'])->not->toBe('');
+    }
+});

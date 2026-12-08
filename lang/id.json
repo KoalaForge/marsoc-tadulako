@@ -211,6 +211,11 @@
       "equipmentPlaceholder": "Replika, seragam, protective gear yang sudah kamu miliki",
       "motivation": "Motivasi Bergabung *",
       "contact": "Informasi Kontak (WhatsApp / email) *",
+      "estimatedTier": "Perkiraan tier gear saya (opsional)",
+      "tierOptions": { "provisional": "Provisional", "accepted": "Accepted", "fully_qualified": "Fully Qualified", "unsure": "Belum yakin" },
+      "tierNone": "— Pilih —",
+      "tierApply": "Lanjut daftar →",
+      "tierReferences": "Lengkapi dulu, lihat referensi gear →",
       "submit": "Kirim Pendaftaran via WhatsApp →",
       "note": "Ini akan membuka WhatsApp dengan data kamu yang sudah terisi — kamu kirim sendiri, tidak ada yang disimpan di situs ini."
     },
@@ -223,6 +228,7 @@
       "airsoftExperience": "Pengalaman Airsoft",
       "impressionExperience": "Pengalaman Military Impression",
       "equipmentOwnership": "Kepemilikan Equipment",
+      "estimatedTier": "Perkiraan Tier Gear",
       "motivation": "Motivasi",
       "contact": "Kontak"
     },

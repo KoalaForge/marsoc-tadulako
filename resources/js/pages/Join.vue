@@ -29,6 +29,7 @@ const form = reactive({
   airsoftExperience: '',
   impressionExperience: '',
   equipmentOwnership: '',
+  estimatedTier: '',
   motivation: '',
   contact: '',
 })
@@ -46,6 +47,7 @@ const waMessage = computed(() => {
     form.airsoftExperience ? `${m.airsoftExperience}: ${form.airsoftExperience}` : null,
     form.impressionExperience ? `${m.impressionExperience}: ${form.impressionExperience}` : null,
     form.equipmentOwnership ? `${m.equipmentOwnership}: ${form.equipmentOwnership}` : null,
+    form.estimatedTier ? `${m.estimatedTier}: ${t(`join.form.tierOptions.${form.estimatedTier}`)}` : null,
     `${m.motivation}: ${form.motivation}`,
     `${m.contact}: ${form.contact}`,
   ].filter(Boolean)
@@ -54,6 +56,14 @@ const waMessage = computed(() => {
 
 const waBase = computed(() => page.props.site?.whatsappBase ?? '')
 const waLink = computed(() => `${waBase.value}?text=${encodeURIComponent(waMessage.value)}`)
+
+// The meter hands over its tier; the visitor can still change or clear it in the form.
+function applyWithTier(tier) {
+  form.estimatedTier = tier
+  const target = document.getElementById('apply-form')
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
 
 function handleSubmit() {
   if (!isValid.value || !waBase.value) return
@@ -80,7 +90,7 @@ function handleSubmit() {
         <span class="manual-section__n mono-data">02</span>
         <h2 class="manual-section__title">{{ L(blocks.readiness?.heading) || L(blocks.eligibility?.heading) }}</h2>
       </div>
-      <GearReadiness :readiness="blocks.readiness" :tiers="blocks.readiness_tiers" />
+      <GearReadiness :readiness="blocks.readiness" :tiers="blocks.readiness_tiers" @apply="applyWithTier" />
       <template v-if="items('eligibility').length">
         <h3 class="eligibility__title">{{ L(blocks.eligibility?.heading) }}</h3>
         <ul class="plain-list">
@@ -129,7 +139,7 @@ function handleSubmit() {
       </ol>
     </section>
 
-    <section class="manual-section">
+    <section id="apply-form" class="manual-section">
       <div class="manual-section__head">
         <span class="manual-section__n mono-data">06</span>
         <h2 class="manual-section__title">{{ t('join.formTitle') }}</h2>
@@ -148,6 +158,15 @@ function handleSubmit() {
         <label>
           {{ t('join.form.equipmentOwnership') }}
           <textarea v-model="form.equipmentOwnership" rows="2" :placeholder="t('join.form.equipmentPlaceholder')" />
+        </label>
+        <label>
+          {{ t('join.form.estimatedTier') }}
+          <select v-model="form.estimatedTier">
+            <option value="">{{ t('join.form.tierNone') }}</option>
+            <option v-for="v in ['provisional', 'accepted', 'fully_qualified', 'unsure']" :key="v" :value="v">
+              {{ t(`join.form.tierOptions.${v}`) }}
+            </option>
+          </select>
         </label>
         <label>{{ t('join.form.motivation') }}<textarea v-model="form.motivation" rows="3" required /></label>
         <label>{{ t('join.form.contact') }}<input v-model="form.contact" type="text" required /></label>
@@ -241,6 +260,7 @@ label {
 }
 
 input,
+select,
 textarea {
   font-family: var(--font-body);
   font-size: 0.9rem;
@@ -253,6 +273,7 @@ textarea {
 }
 
 input:focus,
+select:focus,
 textarea:focus {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
