@@ -183,6 +183,22 @@
     "pageKicker": "Join Us — membership & recruitment",
     "pageLede": "Read the eligibility and standards first. The application below drafts a message straight to our WhatsApp — there is no faceless form queue here.",
     "formTitle": "Application Form",
+    "readiness": {
+      "coreTitle": "Core zones",
+      "state": { "empty": "Empty", "plain": "Plain", "match": "Matches reference" },
+      "weight": "weight {weight}%",
+      "zoneAria": "{name}, weight {weight}%, state {state}. Touch to change.",
+      "scoreLabel": "Gear score",
+      "tierNow": "Current tier",
+      "missingCore": "Core slots still empty: {slots}. Fill them to at least Plain to reach Accepted.",
+      "blockedMatch": "For {tier}, {slot} must match the reference.",
+      "ladderTitle": "Tier ladder",
+      "fromScore": "from {min}%",
+      "bonusTitle": "Gradual bonus",
+      "bonusNote": "These smaller items are not entry requirements. Complete them gradually after your core gear. Together they add up to {total}%.",
+      "reference": "See reference",
+      "meterAria": "Gear readiness score"
+    },
     "form": {
       "fullName": "Full Name *",
       "preferredName": "Preferred Name",

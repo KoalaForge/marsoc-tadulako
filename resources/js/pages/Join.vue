@@ -7,6 +7,7 @@ import { localized } from '../lib/localized'
 import EmptyState from '../components/EmptyState.vue'
 import PageHero from '../components/PageHero.vue'
 import WaypointDiamond from '../components/WaypointDiamond.vue'
+import GearReadiness from '../components/GearReadiness.vue'
 
 defineOptions({ layout: SiteLayout })
 
@@ -77,12 +78,16 @@ function handleSubmit() {
     <section class="manual-section">
       <div class="manual-section__head">
         <span class="manual-section__n mono-data">02</span>
-        <h2 class="manual-section__title">{{ L(blocks.eligibility?.heading) }}</h2>
+        <h2 class="manual-section__title">{{ L(blocks.readiness?.heading) || L(blocks.eligibility?.heading) }}</h2>
       </div>
-      <EmptyState v-if="!items('eligibility').length" compact :message="t('empty.list')" />
-      <ul v-else class="plain-list">
-        <li v-for="item in items('eligibility')" :key="item.key">{{ L(item.body) }}</li>
-      </ul>
+      <GearReadiness :readiness="blocks.readiness" :tiers="blocks.readiness_tiers" />
+      <template v-if="items('eligibility').length">
+        <h3 class="eligibility__title">{{ L(blocks.eligibility?.heading) }}</h3>
+        <ul class="plain-list">
+          <li v-for="item in items('eligibility')" :key="item.key">{{ L(item.body) }}</li>
+        </ul>
+      </template>
+      <EmptyState v-if="!blocks.readiness && !items('eligibility').length" compact :message="t('empty.list')" />
     </section>
 
     <section class="manual-section">
@@ -167,6 +172,12 @@ function handleSubmit() {
 </template>
 
 <style scoped>
+.eligibility__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
 .plain-list {
   margin: 0;
   padding-left: 1.1rem;

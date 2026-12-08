@@ -183,6 +183,22 @@
     "pageKicker": "Join Us — keanggotaan & rekrutmen",
     "pageLede": "Baca dulu syarat dan standar kami. Formulir di bawah akan menyusun pesan langsung ke WhatsApp kami — tidak ada antrean formulir tanpa wajah di sini.",
     "formTitle": "Formulir Pendaftaran",
+    "readiness": {
+      "coreTitle": "Zona inti",
+      "state": { "empty": "Kosong", "plain": "Polosan", "match": "Sesuai referensi" },
+      "weight": "bobot {weight}%",
+      "zoneAria": "{name}, bobot {weight}%, status {state}. Sentuh untuk mengganti.",
+      "scoreLabel": "Skor gear",
+      "tierNow": "Tingkat saat ini",
+      "missingCore": "Slot inti yang masih kosong: {slots}. Isi minimal sampai Polosan untuk mencapai Accepted.",
+      "blockedMatch": "Untuk {tier}, {slot} harus Sesuai referensi.",
+      "ladderTitle": "Tangga tingkat",
+      "fromScore": "mulai {min}%",
+      "bonusTitle": "Bonus bertahap",
+      "bonusNote": "Item kecil ini bukan syarat masuk. Lengkapi pelan-pelan setelah gear inti. Totalnya sampai {total}% tambahan.",
+      "reference": "Lihat referensi",
+      "meterAria": "Skor kesiapan gear"
+    },
     "form": {
       "fullName": "Nama Lengkap *",
       "preferredName": "Nama Panggilan",
