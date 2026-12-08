@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             SiteSettingsSeeder::class,
             ContentSeeder::class,
             ImpressionGearSeeder::class,
+            JoinReadinessSeeder::class,
         ]);
     }
 }

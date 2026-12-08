@@ -25,6 +25,7 @@ enum BlockLayout: string implements HasLabel
     case LogoModes = 'logo_modes';
     case FeedTeaser = 'feed_teaser';
     case Statement = 'statement';
+    case GearReadiness = 'gear_readiness';
 
     public function getLabel(): string
     {
@@ -41,6 +42,7 @@ enum BlockLayout: string implements HasLabel
             self::LogoModes => 'Mode Logo',
             self::FeedTeaser => 'Teaser Feed',
             self::Statement => 'Pernyataan',
+            self::GearReadiness => 'Kesiapan Gear',
         };
     }
 }
