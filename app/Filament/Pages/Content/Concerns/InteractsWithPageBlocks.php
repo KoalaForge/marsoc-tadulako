@@ -53,6 +53,7 @@ trait InteractsWithPageBlocks
                     'body' => $this->blockTranslations($block, 'body'),
                     'footnote' => $this->blockTranslations($block, 'footnote'),
                     'items' => $block->items ?? [],
+                    'settings' => $block->settings ?? [],
                 ],
             ])->all(),
         );
