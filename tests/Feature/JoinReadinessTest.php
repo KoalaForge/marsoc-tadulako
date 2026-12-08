@@ -158,3 +158,19 @@ it('fills the readiness blocks on a plain db:seed', function (): void {
 
     expect(joinProps()['blocks'])->toHaveKeys(['readiness', 'readiness_tiers']);
 });
+
+it('explains every state of every component in both locales and links to a reference', function (): void {
+    foreach (joinProps()['blocks']['readiness']['items'] as $item) {
+        foreach (['empty', 'plain', 'match'] as $state) {
+            expect($item[$state]['id'])->not->toBe('')->and($item[$state]['en'])->not->toBe('');
+        }
+
+        expect($item['link'])->toStartWith('/');
+    }
+});
+
+it('names the provisional trial length through the months placeholder in both locales', function (): void {
+    $tier = collect(joinProps()['blocks']['readiness_tiers']['items'])->firstWhere('key', 'provisional');
+
+    expect($tier['body']['id'])->toContain('{months}')->and($tier['body']['en'])->toContain('{months}');
+});
