@@ -141,8 +141,9 @@ final class Presenter
             'content' => array_map(Html::sanitize(...), $p->getTranslations('content')),
             'banner' => self::mediaUrl($p, 'cover', 'wide'),
             'thumb' => self::mediaUrl($p, 'cover', 'card'),
+            // Filament simple repeater stores bare strings; older rows hold ['label' => ...].
             'sources' => array_map(
-                fn (array $s): string => (string) ($s['label'] ?? ''),
+                fn (mixed $s): string => is_array($s) ? (string) ($s['label'] ?? '') : (string) $s,
                 self::plainList($p->sources),
             ),
             'relatedActivity' => $p->related_activity_slug,
