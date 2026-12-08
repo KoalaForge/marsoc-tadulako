@@ -109,6 +109,16 @@ final class JoinContentPage extends AbstractContentPage
                     if (abs($total - 100) > 0.0001) {
                         $fail("Total bobot harus 100 (sekarang {$total}).");
                     }
+
+                    $keys = collect($value)->map(fn (array $row): string => (string) ($row['key'] ?? ''));
+
+                    if ($keys->contains(fn (string $key): bool => preg_match('/^[a-z0-9_]+$/', $key) !== 1)) {
+                        $fail('Kunci komponen hanya boleh huruf kecil, angka, dan garis bawah.');
+                    }
+
+                    if ($keys->count() !== $keys->unique()->count()) {
+                        $fail('Kunci komponen harus unik.');
+                    }
                 },
             ]),
         ], 'Aturan toleransi gear. Total bobot semua komponen harus 100.');
@@ -142,6 +152,19 @@ final class JoinContentPage extends AbstractContentPage
 
                     if (! $ascending) {
                         $fail('Urutkan tingkat dari terendah: skor minimum harus dimulai dari 0 dan naik tanpa angka sama.');
+                    }
+
+                    $tierKeys = collect($value)->map(fn (array $row): string => (string) ($row['key'] ?? ''));
+
+                    if ($tierKeys->count() !== $tierKeys->unique()->count()) {
+                        $fail('Kunci tingkat harus unik.');
+                    }
+
+                    $componentKeys = collect($this->data['readiness']['items'] ?? [])->pluck('key');
+                    $unknown = collect($value)->pluck('requires_match')->filter()->reject(fn ($key) => $componentKeys->contains($key));
+
+                    if ($unknown->isNotEmpty()) {
+                        $fail('Komponen wajib Sesuai tidak dikenal: '.$unknown->implode(', ').'.');
                     }
                 },
             ]),

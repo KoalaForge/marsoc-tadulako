@@ -188,7 +188,7 @@ const valid = computed(() => core.value.length > 0 && tierItems.value.length > 0
           <p v-if="blockedMatchText" class="tier__note">{{ blockedMatchText }}</p>
 
           <template v-if="touched">
-            <a v-if="result.tier === 'not_eligible'" class="btn btn--ghost tier__cta" :href="withLocale(locale, '/impression')">
+            <a v-if="result.rights === 'none'" class="btn btn--ghost tier__cta" :href="withLocale(locale, '/impression')">
               {{ t('join.form.tierReferences') }}
             </a>
             <button v-else type="button" class="btn btn--primary tier__cta" @click="emit('apply', result.tier)">

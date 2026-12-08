@@ -59,7 +59,7 @@ const waLink = computed(() => `${waBase.value}?text=${encodeURIComponent(waMessa
 
 // The meter hands over its tier; the visitor can still change or clear it in the form.
 function applyWithTier(tier) {
-  form.estimatedTier = tier
+  form.estimatedTier = ['provisional', 'accepted', 'fully_qualified'].includes(tier) ? tier : 'unsure'
   const target = document.getElementById('apply-form')
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
